@@ -63,6 +63,12 @@ States:
   replaced  — (write mode) the term was already present and `--replace` was
               given; its bullet's definition was rewritten in place.
               `definition` echoes the new text.
+  too-long  — (write mode) the definition is over MAX_DEFINITION_CHARS and
+              `--allow-long` was not given; nothing is written. A
+              definition says what a term is in one or two sentences; rules
+              and implementation belong in the area doc. `length` and
+              `limit` carry the numbers. A warning, not a refusal: the
+              caller re-runs with `--allow-long` once the user confirms.
   error     — an unexpected exception (unresolvable project root, glossary
               I/O failure) escaped the call; `message` carries the
               diagnostic. Never raises — see `append_glossary_term`.
@@ -88,7 +94,13 @@ from cortex_command.common import (
     atomic_write,
 )
 
-KNOWN_STATES = ("found", "not-found", "appended", "existed", "replaced", "error")
+KNOWN_STATES = (
+    "found", "not-found", "appended", "existed", "replaced", "too-long", "error",
+)
+
+# About two plain sentences. wild-light's glossary hit its byte ceiling at
+# ~10 KB of rule-laden definitions and fell 60% when cut to 1-2 sentences.
+MAX_DEFINITION_CHARS = 300
 
 GLOSSARY_RELPATH = Path("cortex") / "requirements" / "glossary.md"
 LANGUAGE_HEADING = "## Language"
@@ -161,6 +173,8 @@ def append_glossary_term(
     glossary_path: Optional[Path] = None,
     project_root: Optional[Path] = None,
     replace: bool = False,
+    avoid: Optional[str] = None,
+    allow_long: bool = False,
 ) -> dict:
     """Probe (definition=None) or guarded-write (definition given) `term`.
 
@@ -179,6 +193,16 @@ def append_glossary_term(
             if existing is None:
                 return {"state": "not-found", "term": term}
             return {"state": "found", "term": term, "definition": existing}
+
+        if len(definition) > MAX_DEFINITION_CHARS and not allow_long:
+            return {
+                "state": "too-long",
+                "term": term,
+                "length": len(definition),
+                "limit": MAX_DEFINITION_CHARS,
+            }
+        if avoid:
+            definition = f"{definition} _Avoid_: {avoid}"
 
         lines = text.splitlines()
         pattern = _entry_pattern(term)
@@ -255,6 +279,19 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
+        "--avoid",
+        default=None,
+        help="Synonyms not to use, appended to the entry as `_Avoid_: ...`.",
+    )
+    parser.add_argument(
+        "--allow-long",
+        action="store_true",
+        help=(
+            f"Write a definition longer than {MAX_DEFINITION_CHARS} characters "
+            "instead of returning state 'too-long'."
+        ),
+    )
+    parser.add_argument(
         "--glossary-path",
         default=None,
         help=(
@@ -284,6 +321,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         glossary_path=glossary_path,
         project_root=project_root,
         replace=args.replace,
+        avoid=args.avoid,
+        allow_long=args.allow_long,
     )
     sys.stdout.write(json.dumps(result) + "\n")
     return 0

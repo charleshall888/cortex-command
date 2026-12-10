@@ -2,11 +2,11 @@
 schema_version: "1"
 uuid: de4750d6-1bb1-4c2a-8e5b-723081ea9342
 title: Requirements skill commits a new area doc without sweeping the rules it supersedes or routing it
-status: backlog
+status: complete
 priority: medium
 type: feature
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-10
 tags: ['requirements']
 blocked-by: []
 blocks: []

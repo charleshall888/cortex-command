@@ -2,11 +2,11 @@
 schema_version: "1"
 uuid: e7e31cde-43f4-45fe-ba81-02b7897be04c
 title: Requirements area template spends 17-21% of a doc on field labels and edge cases that restate rules
-status: backlog
+status: complete
 priority: medium
 type: feature
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-10
 tags: ['requirements', 'token-cost']
 blocked-by: []
 blocks: []

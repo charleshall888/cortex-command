@@ -46,6 +46,7 @@ cortex-append-glossary-term --term "{term}"
 
 - `found` → use the definition exactly, or offer keep / replace / flag as ambiguity. "Replace" re-runs with `--definition` and `--replace`.
 - `not-found` → decide whether the term belongs. Project terms ("phase transition", "kept user pauses") get an entry: write it with `--definition`. General programming terms ("timeout") do not: explain why and write nothing.
+- A definition is one or two sentences that say what the term is. Rules, numbers, and implementation belong in the area doc. Pass synonyms not to use as `--avoid "a, b"`. `too-long` → shorten it, or re-run with `--allow-long` if the user confirms the length.
 
 Only a term the user named or confirmed is saved; a mention inside a Recommended answer is not consent. An entry defines a word and carries no reasoning — `/cortex-core:critical-review` gives this section to reviewers who must not see earlier reasoning.
 
@@ -74,7 +75,7 @@ Keep prose the user confirms; refine it in place. Keep H2/H3 headings exact; oth
 - `## Global Context` — bare paths under `cortex/requirements/` that every consumer loads on every run. Absent paths are skipped, so you may list one early.
 - `## Optional` — prunable; the first line states the convention. Token budget ≤1,200 `cl100k_base`. Overflow goes here or into an area doc, never into new H2s.
 
-**Area** — `# Requirements: {area-name}` + `> Last gathered:` + `**Parent doc**: [requirements/project.md](project.md)` exactly, then seven H2s: `## Overview`, `## Functional Requirements` (one H3 per capability with `**Description**`, `**Inputs**`, `**Outputs**`, nested `**Acceptance criteria**`, `**Priority**`), `## Non-Functional Requirements`, `## Architectural Constraints`, `## Dependencies`, `## Edge Cases` (`**Condition**: behavior`), `## Open Questions` (`- None` when empty).
+**Area** — `# Requirements: {area-name}` + `> Last gathered:` + `**Parent doc**: [requirements/project.md](project.md)` exactly, then seven H2s: `## Overview`, `## Functional Requirements` (one H3 per capability, its rules as bullets; add Inputs or Outputs only when the rules do not make them clear), `## Non-Functional Requirements`, `## Architectural Constraints`, `## Dependencies`, `## Edge Cases` (`**Condition**: behavior`, only for conditions no functional rule covers), `## Open Questions` (`- None` when empty). State the doc's default priority once in `## Overview`; mark `**Priority**` on an H3 only when it differs.
 
 ## 3. Accept and commit
 
@@ -82,7 +83,13 @@ Keep prose the user confirms; refine it in place. Keep H2/H3 headings exact; oth
 cortex-validate-requirements-doc --path {written-path} --scope {project|area}
 ```
 
-`pass` → show the path for approval. `fail` → `checks` names the failing check; fix and re-run. `file-not-found`/`error` → resolve before returning. On approval, stage `cortex/requirements/` and commit. Start no consumer; downstream skills load requirements on their own schedule.
+Before approval, sweep and route:
+
+- Grep the other docs in `cortex/requirements/` for the terms this doc replaces. Edit each rule it contradicts, or list it for the user to approve with the doc.
+- A new area doc gets its line in `project.md`'s `## Conditional Loading`, or no lifecycle will load it.
+- A rule lives in the area doc its routing keys reach. `project.md` keeps at most a one-line summary and a link.
+
+`pass` → show the path and any swept edits for approval. `fail` → `checks` names the failing check; fix and re-run. `file-not-found`/`error` → resolve before returning. On approval, stage `cortex/requirements/` and commit. Start no consumer; downstream skills load requirements on their own schedule.
 
 ## 4. Compact
 

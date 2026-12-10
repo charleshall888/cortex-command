@@ -2,11 +2,11 @@
 schema_version: "1"
 uuid: 919cc0b8-dfb8-48aa-a160-1cd3409c0d80
 title: Glossary entries have no shape rule, so definitions grow into rules and implementation detail
-status: backlog
+status: complete
 priority: medium
 type: feature
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-10
 tags: ['requirements', 'glossary', 'token-cost']
 blocked-by: []
 blocks: []

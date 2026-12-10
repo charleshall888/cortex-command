@@ -226,3 +226,35 @@ def test_cli_never_raises_and_always_exits_zero(monkeypatch, capsys) -> None:
     assert rc == 0
     obj = json.loads(capsys.readouterr().out)
     assert obj["state"] == "error"
+
+
+def test_too_long_definition_writes_nothing(tmp_path) -> None:
+    path = tmp_path / "glossary.md"
+    long_def = "x" * (gt.MAX_DEFINITION_CHARS + 1)
+    r = gt.append_glossary_term("term", long_def, glossary_path=path)
+    assert r["state"] == "too-long"
+    assert r["length"] == gt.MAX_DEFINITION_CHARS + 1
+    assert not path.exists()
+
+
+def test_allow_long_writes_long_definition(tmp_path) -> None:
+    path = tmp_path / "glossary.md"
+    long_def = "x" * (gt.MAX_DEFINITION_CHARS + 1)
+    r = gt.append_glossary_term(
+        "term", long_def, glossary_path=path, allow_long=True
+    )
+    assert r["state"] == "appended"
+    assert long_def in path.read_text(encoding="utf-8")
+
+
+def test_avoid_appends_synonym_line_and_probe_reads_it(tmp_path) -> None:
+    path = tmp_path / "glossary.md"
+    gt.append_glossary_term(
+        "squad", "A group of souls.", glossary_path=path, avoid="team, party"
+    )
+    r = gt.append_glossary_term("squad", glossary_path=path)
+    assert r == {
+        "state": "found",
+        "term": "squad",
+        "definition": "A group of souls. _Avoid_: team, party",
+    }
