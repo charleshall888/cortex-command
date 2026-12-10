@@ -2,7 +2,7 @@
 schema_version: "1"
 uuid: 8d919794-2748-421e-a07d-85b0ebeb3247
 title: SessionStart crash-recovery claim renames every new session after the one open lifecycle
-status: backlog
+status: complete
 priority: medium
 type: bug
 created: 2026-12-10

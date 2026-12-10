@@ -859,6 +859,8 @@ def main(argv: list[str] | None = None) -> int:
         session_id_raw = ""
     session_id = session_id_raw
 
+    source = payload.get("source")
+
     cwd_raw = payload.get("cwd")
     if not isinstance(cwd_raw, str) or not cwd_raw:
         cwd_raw = os.getcwd()
@@ -1123,10 +1125,16 @@ def main(argv: list[str] | None = None) -> int:
     # --- Determine active feature (bash precedent lines 333-366) ---
     # Order:
     #   (1) session-id match against ``.session`` files,
-    #   (2) crash-recovery claim if exactly one incomplete,
+    #   (2) exactly one incomplete → it is the active feature for context;
+    #       a ``resume`` also claims it (crash recovery),
     #   (3) no match → multi-incomplete prompt (handled in builder).
+    # ``owned`` is True only when this session holds ``.session``. A fresh
+    # ``startup`` session sees the lone lifecycle as context but neither
+    # claims it nor takes its name: claiming there stole ownership from the
+    # real session and renamed every unrelated new session after it.
     active_feature = ""
     active_phase = ""
+    owned = False
 
     if session_id:
         for feature, encoded, _has_mismatch, _backlog_status in incomplete:
@@ -1142,11 +1150,12 @@ def main(argv: list[str] | None = None) -> int:
             if file_id == session_id:
                 active_feature = feature
                 active_phase = encoded
+                owned = True
                 break
 
     if not active_feature and len(incomplete) == 1:
         active_feature, active_phase, _has_mismatch, _backlog_status = incomplete[0]
-        if session_id:
+        if session_id and source == "resume":
             # Crash-recovery claim under flock (bash precedent line 364
             # was a bare ``echo``; the Python port serializes via
             # _session_state.claim_single_feature).
@@ -1154,6 +1163,7 @@ def main(argv: list[str] | None = None) -> int:
                 claim_single_feature(
                     lifecycle_dir / active_feature, session_id
                 )
+                owned = True
             except OSError:
                 # Best-effort: parity with bash's redirect, which
                 # would surface stderr but not abort.
@@ -1205,8 +1215,8 @@ def main(argv: list[str] | None = None) -> int:
         # ``sessionTitle`` renames the session the way interactive ``/rename``
         # does (honored on startup/resume sources, ignored on clear/compact),
         # so the feature is identifiable in the /resume screen and session
-        # list without manual intervention.
-        if active_feature:
+        # list without manual intervention. Only an owning session is renamed.
+        if owned:
             hook_output["sessionTitle"] = active_feature
         envelope = {"hookSpecificOutput": hook_output}
         # ``ensure_ascii=False`` preserves emoji-bearing context strings

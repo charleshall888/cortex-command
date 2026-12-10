@@ -408,10 +408,11 @@ def test_session_title_named_after_active_feature(
 
     ``hookSpecificOutput.sessionTitle`` carries the active feature slug so
     the session is identifiable in the /resume screen without a manual
-    ``/rename``. Case (b)'s single incomplete feature becomes active via the
-    crash-recovery claim, so its slug is the expected title.
+    ``/rename``. On ``resume``, case (b)'s single incomplete feature is
+    claimed by crash recovery, so its slug is the expected title.
     """
     payload, _expected = _load_fixture_pair("b_single_incomplete_feature")
+    payload["source"] = "resume"
     repo = _stage_for_case("b_single_incomplete_feature", tmp_path)
     stdout = _run_main(
         payload, repo, monkeypatch=monkeypatch, capsys=capsys
@@ -598,6 +599,7 @@ def test_session_mutation_SC(
     payload = {
         "hook_event_name": "SessionStart",
         "session_id": new_id,
+        "source": "resume",
         "cwd": str(repo),
     }
     _run_main(
@@ -614,6 +616,47 @@ def test_session_mutation_SC(
     ) == new_id
     assert not owner_path.exists(), (
         ".session-owner must NOT be created by the SC branch"
+    )
+
+
+def test_startup_does_not_claim_or_rename_lone_lifecycle(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """#521: a fresh ``startup`` session must not steal the lone lifecycle.
+
+    Session A owns the only incomplete feature. A new ``startup`` session B
+    still sees it as context, but gets no ``sessionTitle`` and ``.session``
+    still holds A. Before the fix, every new session was renamed after the
+    lifecycle and took its ownership.
+    """
+    repo = stage_lifecycle(
+        tmp_path,
+        StageSpec(
+            features=[
+                FeatureSpec(name="feature-a", research_md="# research a\n")
+            ]
+        ),
+    )
+    session_path = repo / "cortex" / "lifecycle" / "feature-a" / ".session"
+    session_path.write_text("SESSION-A\n", encoding="utf-8")
+
+    payload = {
+        "hook_event_name": "SessionStart",
+        "session_id": "SESSION-B",
+        "source": "startup",
+        "cwd": str(repo),
+    }
+    stdout = _run_main(
+        payload, repo, monkeypatch=monkeypatch, capsys=capsys
+    )
+
+    hook_output = json.loads(stdout)["hookSpecificOutput"]
+    assert "sessionTitle" not in hook_output
+    assert "feature-a" in hook_output["additionalContext"]
+    assert "".join(session_path.read_text(encoding="utf-8").split()) == (
+        "SESSION-A"
     )
 
 
