@@ -320,7 +320,9 @@ def test_pr_opened_from_a_worktree_promotes_the_main_root_session_scan(
     out = capsys.readouterr().out
     assert out, "the feature was filtered out of the scan entirely (complete-no-PR)"
     hook_output = json.loads(out)["hookSpecificOutput"]
-    assert hook_output["sessionTitle"] == _SLUG
+    # A fresh session sees the lone lifecycle as context; it does not claim
+    # or take its name (#521).
+    assert f"Active lifecycle: {_SLUG}" in hook_output["additionalContext"]
     # ``complete:awaiting-merge``, rendered — not filtered out as complete-no-PR.
     assert "Complete (awaiting merge)" in hook_output["additionalContext"]
 
