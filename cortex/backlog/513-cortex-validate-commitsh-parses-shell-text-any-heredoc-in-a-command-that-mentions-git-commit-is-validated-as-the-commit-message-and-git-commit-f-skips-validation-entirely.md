@@ -2,11 +2,11 @@
 schema_version: "1"
 uuid: e9e31801-2995-4ab3-80c0-a46a52f5ab14
 title: 'cortex-validate-commit.sh parses shell text: any heredoc in a command that mentions git commit is validated as the commit message, and git commit -F skips validation entirely'
-status: backlog
+status: complete
 priority: medium
 type: bug
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-12-10
 tags: ['hooks', 'commit-validation']
 blocked-by: []
 blocks: []

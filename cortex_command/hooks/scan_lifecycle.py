@@ -1106,6 +1106,16 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 continue
 
+        # A cancelled lifecycle is terminal (``lifecycle_cancelled``): never
+        # offer it for resume. ``escalated`` stays listed — it awaits a
+        # human decision.
+        if encoded == "cancelled":
+            _emit_candidate_diag(
+                feature_dir, feature, "excluded", "cancelled",
+                encoded, backlog_status_map, stale_days, cwd, events_log,
+            )
+            continue
+
         backlog_status = backlog_status_map.get(feature)
         has_mismatch = _is_terminal_mismatch(encoded, backlog_status)
         incomplete.append((feature, encoded, has_mismatch, backlog_status))

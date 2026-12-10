@@ -660,6 +660,49 @@ def test_startup_does_not_claim_or_rename_lone_lifecycle(
     )
 
 
+def test_cancelled_lifecycle_not_listed_as_incomplete(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """#512: a ``lifecycle_cancelled`` feature is terminal, not incomplete.
+
+    With one cancelled and one live feature, only the live one is offered.
+    Before the fix, cancelled features were listed at every SessionStart.
+    """
+    cancelled_log = (
+        '{"ts": "2026-12-01T00:00:00Z", "event": "lifecycle_start", '
+        '"feature": "feature-x"}\n'
+        '{"ts": "2026-12-02T00:00:00Z", "event": "lifecycle_cancelled", '
+        '"feature": "feature-x"}\n'
+    )
+    repo = stage_lifecycle(
+        tmp_path,
+        StageSpec(
+            features=[
+                FeatureSpec(
+                    name="feature-x",
+                    research_md="# research x\n",
+                    events_log=cancelled_log,
+                ),
+                FeatureSpec(name="feature-live", research_md="# research\n"),
+            ]
+        ),
+    )
+    payload = {
+        "hook_event_name": "SessionStart",
+        "session_id": "SESSION-Z",
+        "source": "startup",
+        "cwd": str(repo),
+    }
+    stdout = _run_main(
+        payload, repo, monkeypatch=monkeypatch, capsys=capsys
+    )
+    context = json.loads(stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "feature-live" in context
+    assert "feature-x" not in context
+
+
 def test_session_mutation_OR(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

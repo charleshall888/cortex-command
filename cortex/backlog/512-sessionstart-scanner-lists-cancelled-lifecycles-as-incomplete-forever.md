@@ -2,11 +2,11 @@
 schema_version: "1"
 uuid: 047d16bf-e443-487a-8e0d-ed6ae2fdf346
 title: SessionStart scanner lists cancelled lifecycles as incomplete forever
-status: backlog
+status: complete
 priority: low
 type: bug
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-12-10
 tags: ['hooks scan-lifecycle']
 blocked-by: []
 blocks: []
