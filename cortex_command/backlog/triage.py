@@ -1,4 +1,4 @@
-"""Composite backlog-triage verb for ``/cortex-core:dev`` Step 3.
+"""Composite backlog-triage verb for ``/cortex-lifecycle:dev`` Step 3.
 
 ``cortex-backlog-triage`` replaces the four-round-trip triage opening
 (``cortex-read-backlog-backend`` → ``cortex-generate-backlog-index`` →
@@ -132,8 +132,8 @@ def _recommendation(item: dict) -> str:
     must not be *listed* either.
     """
     if item.get("type", "feature") == "idea":
-        return "`/cortex-core:discovery`"
-    return "`/cortex-core:build`" if _is_refined(item) else "`/cortex-core:refine`"
+        return "`/cortex-lifecycle:discovery`"
+    return "`/cortex-lifecycle:build`" if _is_refined(item) else "`/cortex-lifecycle:refine`"
 
 
 def _classify(item: dict) -> str:
@@ -274,7 +274,7 @@ def _render_epic_block(
     if not children:
         return lines + [
             "",
-            "No child tickets — consider `/cortex-core:discovery` to decompose "
+            "No child tickets — consider `/cortex-lifecycle:discovery` to decompose "
             "this epic.",
         ]
 
@@ -337,7 +337,7 @@ def _render_epic_block(
     # Idea-ness is evaluated over EVERY workable child, not just the unrefined
     # ones, so these footers apply `_recommendation`'s own precedence: `idea` is
     # a readiness statement checked BEFORE `spec:` presence. A refined idea — an
-    # idea carrying a spec — still routes to `/cortex-core:discovery` on its
+    # idea carrying a spec — still routes to `/cortex-lifecycle:discovery` on its
     # row, so partitioning on refinement first would drop it out of the idea
     # bucket and let it license an overnight sentence its own row contradicts.
     # Overnight's readiness scan will not honor a discovery topic at any
@@ -488,7 +488,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cortex-backlog-triage",
         description=(
-            "Compose /cortex-core:dev's backlog triage in one call: resolve "
+            "Compose /cortex-lifecycle:dev's backlog triage in one call: resolve "
             "the backend, regenerate the index, build the epic map, and render "
             "both triage blocks as markdown. Prints one JSON envelope; always "
             "exits 0 except on an unresolvable project root."
@@ -521,8 +521,8 @@ def main(argv: list[str] | None = None) -> int:
                     "message": (
                         f"Backlog backend is {backend!r} — the local index is "
                         f"not authoritative. Point the user at that backend and "
-                        f"route through /cortex-core:refine or "
-                        f"/cortex-core:discovery without touching the index."
+                        f"route through /cortex-lifecycle:refine or "
+                        f"/cortex-lifecycle:discovery without touching the index."
                     ),
                 }
             )

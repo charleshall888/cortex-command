@@ -18,7 +18,7 @@ Choose the agent count and angles from the **fanout** reference (SKILL.md gives 
 
 ## 3. Write the artifact
 
-This is discovery's own layout, not `/cortex-core:research`'s. The gate and decompose.md parse `## Architecture` → `### Pieces` / `### How they connect`, so use exactly this structure. Where agents disagree, put it under `## Open Questions` — never pick a side silently.
+This is discovery's own layout, not `/cortex-lifecycle:research`'s. The gate and decompose.md parse `## Architecture` → `### Pieces` / `### How they connect`, so use exactly this structure. Where agents disagree, put it under `## Open Questions` — never pick a side silently.
 
 ```markdown
 # Research: {topic}

@@ -30,13 +30,13 @@ Every backlog item uses the following YAML frontmatter contract. Fields listed a
 | `blocks` | array | no | Inline YAML only: `[1, 5]` (numeric IDs of items this item blocks) |
 | `blocked-by` | array | no | Inline YAML only: `[3, 7]` (numeric IDs of items blocking this one) |
 | `parent` | integer | no | Numeric ID of a parent epic item |
-| `research` | string | no | Path to prior research artifact (e.g. `cortex/research/topic/research.md`); set by `/cortex-core:discovery` |
-| `spec` | string | no | Path to spec artifact; set by `/cortex-core:refine` (e.g. `cortex/lifecycle/{slug}/spec.md`) |
-| `discovery_source` | string | no | Path to the `/cortex-core:discovery` research artifact that produced this ticket; triggers auto-load of the prior research on `/cortex-core:refine` start |
+| `research` | string | no | Path to prior research artifact (e.g. `cortex/research/topic/research.md`); set by `/cortex-lifecycle:discovery` |
+| `spec` | string | no | Path to spec artifact; set by `/cortex-lifecycle:refine` (e.g. `cortex/lifecycle/{slug}/spec.md`) |
+| `discovery_source` | string | no | Path to the `/cortex-lifecycle:discovery` research artifact that produced this ticket; triggers auto-load of the prior research on `/cortex-lifecycle:refine` start |
 | `repo` | string | no | Absolute path to target repository (e.g. `~/src/my-app`); `null` = current repo (default) |
 | `complexity` | string | no | Lifecycle complexity tier (`simple`, `moderate`, `complex`) — `simple` work is implemented directly and never enters the lifecycle |
 | `criticality` | string | no | Criticality tier (`low`, `medium`, `high`, `critical`) |
-| `areas` | array | no | Inline YAML list of area tags (`[area1, area2]`); written by `/cortex-core:refine` |
+| `areas` | array | no | Inline YAML list of area tags (`[area1, area2]`); written by `/cortex-lifecycle:refine` |
 
 **Inline array syntax is mandatory.** All array fields (`tags`, `blocks`, `blocked-by`) must use `[value1, value2]` form — never the multiline `- item` form.
 
@@ -130,7 +130,7 @@ Before an item is eligible for overnight execution, `filter_ready()` in `cortex_
 
 **Gate 2 — Blocked.** The item's `blocked-by` list must not contain any item that is itself in a non-terminal status. If any blocker is still active, the item is ineligible. Terminal statuses that satisfy this gate are (canonical source: `cortex_command/common.py`): `complete`, `abandoned`, `done`, `resolved`, `wontfix`, `wont-do`, `won't-do`.
 
-**Gate 3 — Type (epics excluded).** Items with `type: epic` are non-implementable and always excluded. Epics are containers produced by `/cortex-core:discovery`; their children are the actionable items.
+**Gate 3 — Type (epics excluded).** Items with `type: epic` are non-implementable and always excluded. Epics are containers produced by `/cortex-lifecycle:discovery`; their children are the actionable items.
 
 > **`type: epic` gates implementability, not grouping.** This gate is the one place `type: epic` is load-bearing. It does *not* decide who a ticket's children are: `cortex-build-epic-map` groups under any id another item names as its `parent`, whether or not that parent is typed `epic`. Restricting grouping to typed epics dropped the relationship silently — declared in frontmatter, absent from the envelope, no error — which on this repo hid 14 tickets across 7 parents, one of them (#357, typed `chore`) with eight children. A ticket that heads a group is still selectable work unless its own `type` says otherwise.
 
@@ -158,17 +158,17 @@ Items that pass all five gates are scored and grouped into batches for overnight
 
 ## Discovery Bootstrapping Lifecycle Artifacts
 
-When `/cortex-core:discovery` decomposes research into backlog tickets, it writes a `discovery_source` frontmatter field on each created item pointing to the research artifact (e.g. `cortex/research/my-topic/research.md`).
+When `/cortex-lifecycle:discovery` decomposes research into backlog tickets, it writes a `discovery_source` frontmatter field on each created item pointing to the research artifact (e.g. `cortex/research/my-topic/research.md`).
 
-When `/cortex-core:refine` starts on an item that has `discovery_source` set, it automatically loads the prior research, presents a summary, and asks whether to skip re-investigation (default: skip). In overnight contexts the skip is applied automatically. If the user declines, the research artifact is loaded as additional context and investigation proceeds normally.
+When `/cortex-lifecycle:refine` starts on an item that has `discovery_source` set, it automatically loads the prior research, presents a summary, and asks whether to skip re-investigation (default: skip). In overnight contexts the skip is applied automatically. If the user declines, the research artifact is loaded as additional context and investigation proceeds normally.
 
-This coupling means that features discovered via `/cortex-core:discovery` arrive at lifecycle with research already in hand, avoiding redundant investigation.
+This coupling means that features discovered via `/cortex-lifecycle:discovery` arrive at lifecycle with research already in hand, avoiding redundant investigation.
 
 ---
 
 ## `cortex-update-item` CLI Reference
 
-`cortex-update-item` (registered as a console script in `pyproject.toml`; canonical source lives at `cortex_command/backlog/update_item.py`) is the canonical tool for automated write-backs to backlog frontmatter. It is used by the `/cortex-core:refine` skill, lifecycle hooks, and the overnight pipeline to update items without manual editing.
+`cortex-update-item` (registered as a console script in `pyproject.toml`; canonical source lives at `cortex_command/backlog/update_item.py`) is the canonical tool for automated write-backs to backlog frontmatter. It is used by the `/cortex-lifecycle:refine` skill, lifecycle hooks, and the overnight pipeline to update items without manual editing.
 
 ```
 cortex-update-item <slug-or-uuid> [--flag value ...]

@@ -2,7 +2,7 @@
 
 # Overnight: In Depth
 
-**For:** Users with features ready to run in autonomous overnight sessions.  **Assumes:** Familiarity with `/cortex-core:refine` and `/cortex-core:build`, and at least one backlog item with `status: refined`.
+**For:** Users with features ready to run in autonomous overnight sessions.  **Assumes:** Familiarity with `/cortex-lifecycle:refine` and `/cortex-lifecycle:build`, and at least one backlog item with `status: refined`.
 
 The overnight system runs fully autonomous development sessions while you sleep. You
 select features from the backlog, approve a session plan, launch the runner as a
@@ -24,7 +24,7 @@ For mechanics, state files, recovery, and debugging procedures, see [overnight-o
 
 - [ ] Features in backlog have `status: refined`
 - [ ] Each feature has `research:` and `spec:` frontmatter fields pointing to existing files
-- [ ] `cortex/lifecycle/{slug}/spec.md` exists for each feature (run `/cortex-core:refine <item>` to produce it)
+- [ ] `cortex/lifecycle/{slug}/spec.md` exists for each feature (run `/cortex-lifecycle:refine <item>` to produce it)
 - [ ] The cortex CLI is installed with the overnight stack (`cortex-command[all]`; see [setup](setup.md)). Contributors working from a clone run `just python-setup` instead.
 - [ ] Run `/cortex-overnight:overnight` in Claude Code — review and approve the session plan
 - [ ] (Optional) Launch the [dashboard](dashboard.md) in a separate terminal: `cortex dashboard`
@@ -45,7 +45,7 @@ The overnight runner can be launched from any repo — not just cortex-command.
 
 ### Setup: cortex/lifecycle.config.md
 
-Before running overnight in a new repo, create a `cortex/lifecycle.config.md` at the repo root — run `cortex init` to scaffold it, or copy the template from the cortex-core plugin asset `skills/build/assets/lifecycle.config.md`. That asset's frontmatter is the canonical, annotated scaffolded field list (including the `backlog:` backend block), kept byte-identical to the `cortex init` template by a parity test run under `just test` — see ADR-0017 — so it is the one place to copy from rather than an inline example that can drift.
+Before running overnight in a new repo, create a `cortex/lifecycle.config.md` at the repo root — run `cortex init` to scaffold it, or copy the template from the cortex-lifecycle plugin asset `skills/build/assets/lifecycle.config.md`. That asset's frontmatter is the canonical, annotated scaffolded field list (including the `backlog:` backend block), kept byte-identical to the `cortex init` template by a parity test run under `just test` — see ADR-0017 — so it is the one place to copy from rather than an inline example that can drift.
 
 The most important field is **`test-command`**. This is the shell command that runs after each feature branch merges to the integration branch during overnight execution. If tests fail, the runner attempts automated repair via a repair agent. If repair fails, the feature is paused and surfaced in the morning report.
 
@@ -87,10 +87,10 @@ prepared before selection. The readiness gate checks four things:
 
 | Requirement | Where it comes from |
 |-------------|-------------------|
-| `status: refined` in backlog frontmatter | Set by `/cortex-core:refine` on spec approval, or manually with `/cortex-backlog:backlog` |
-| `research:` field in backlog YAML pointing to an existing file | Produced by `/cortex-core:refine` or `/cortex-core:discovery` |
-| `spec:` field in backlog YAML pointing to an existing file | Produced by `/cortex-core:refine` or `/cortex-core:discovery` |
-| `cortex/lifecycle/{slug}/spec.md` exists on disk | Produced by `/cortex-core:refine <item>` |
+| `status: refined` in backlog frontmatter | Set by `/cortex-lifecycle:refine` on spec approval, or manually with `/cortex-backlog:backlog` |
+| `research:` field in backlog YAML pointing to an existing file | Produced by `/cortex-lifecycle:refine` or `/cortex-lifecycle:discovery` |
+| `spec:` field in backlog YAML pointing to an existing file | Produced by `/cortex-lifecycle:refine` or `/cortex-lifecycle:discovery` |
+| `cortex/lifecycle/{slug}/spec.md` exists on disk | Produced by `/cortex-lifecycle:refine <item>` |
 
 A feature that passes all four checks is eligible for overnight selection. Features
 that fail the gate are reported as ineligible with a reason — they don't silently drop.
@@ -98,11 +98,11 @@ that fail the gate are reported as ineligible with a reason — they don't silen
 **The typical prep path:**
 
 ```
-/cortex-core:discovery <topic>          (optional — for topics not yet broken into tickets)
+/cortex-lifecycle:discovery <topic>          (optional — for topics not yet broken into tickets)
     → writes research + spec artifacts
     → creates backlog tickets with research: and spec: frontmatter
 
-/cortex-core:refine <item>              (for each backlog ticket you want to run overnight)
+/cortex-lifecycle:refine <item>              (for each backlog ticket you want to run overnight)
     → Clarify → Research → Spec phases (interactive, ~15 min)
     → produces cortex/lifecycle/{slug}/spec.md
     → sets status: refined on the backlog item
@@ -110,15 +110,15 @@ that fail the gate are reported as ineligible with a reason — they don't silen
 /cortex-overnight:overnight             → select features, approve plan, launch
 ```
 
-`/cortex-core:refine` is the dedicated prep tool for overnight: it stops at spec, writes `status: refined`,
-and does not proceed to plan or implement. Run `/cortex-core:build <feature>` after it when you want to
+`/cortex-lifecycle:refine` is the dedicated prep tool for overnight: it stops at spec, writes `status: refined`,
+and does not proceed to plan or implement. Run `/cortex-lifecycle:build <feature>` after it when you want to
 carry that same single feature through plan → implement → review → complete interactively.
 
-See [Interactive Phases Guide](interactive-phases.md) for details on what `/cortex-core:refine` asks
+See [Interactive Phases Guide](interactive-phases.md) for details on what `/cortex-lifecycle:refine` asks
 during each phase and how artifacts flow to the overnight runner.
 
 `plan.md` is generated automatically by the orchestrator on demand — you don't need to
-run `/cortex-core:build plan` before an overnight session.
+run `/cortex-lifecycle:build plan` before an overnight session.
 
 ---
 
@@ -241,8 +241,8 @@ The runner scales well — you can queue as many features as you like. There is 
 
 ### What to prepare the night before
 
-- Run `/cortex-backlog:backlog pick` → `/cortex-core:refine <item>` for each target feature
-- `/cortex-core:refine` runs Clarify → Research → Spec and sets `status: refined` — takes ~15 min per feature
+- Run `/cortex-backlog:backlog pick` → `/cortex-lifecycle:refine <item>` for each target feature
+- `/cortex-lifecycle:refine` runs Clarify → Research → Spec and sets `status: refined` — takes ~15 min per feature
 - Verify `cortex/lifecycle/{slug}/spec.md` exists: `ls cortex/lifecycle/*/spec.md`
 - Contributors working from a cortex-command clone can run `just overnight-smoke-test` once to verify the toolchain is healthy
 
@@ -280,8 +280,8 @@ required preparation:
 | **Spec needed** | `refine` runs it | Must exist already |
 | **Plan** | `build` runs it | Auto-generated if missing |
 | **Execution** | Interactive | Python runner (detached fork) |
-| **Resume** | `/cortex-core:build resume` | `/cortex-overnight:overnight resume` |
-| **Morning close-out** | Manual or `/cortex-core:build complete` | `/cortex-overnight:morning-review` |
+| **Resume** | `/cortex-lifecycle:build resume` | `/cortex-overnight:overnight resume` |
+| **Morning close-out** | Manual or `/cortex-lifecycle:build complete` | `/cortex-overnight:morning-review` |
 
 **Choose overnight when**: You have a backlog of prepared features and want to make
 progress while not at your computer.

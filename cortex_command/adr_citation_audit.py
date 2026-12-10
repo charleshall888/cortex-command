@@ -82,6 +82,7 @@ _EXCLUDED_DIR_PARTS: tuple[tuple[str, ...], ...] = (
     (".git",),
     ("tests", "fixtures", "cortex-adr-citation-audit"),
     ("plugins", "cortex-core"),
+    ("plugins", "cortex-lifecycle"),
 )
 
 

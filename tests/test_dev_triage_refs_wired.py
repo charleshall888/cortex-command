@@ -65,7 +65,7 @@ def test_retired_reference_is_gone_from_both_trees() -> None:
         root / "skills" / "dev" / "references" / "triage-rendering.md",
         root
         / "plugins"
-        / "cortex-core"
+        / "cortex-lifecycle"
         / "skills"
         / "dev"
         / "references"
@@ -96,7 +96,7 @@ def test_verb_renders_the_blocks() -> None:
     render_src = inspect.getsource(triage_mod.render) + inspect.getsource(
         triage_mod._render_epic_block
     ) + inspect.getsource(triage_mod._recommendation)
-    for token in ("## Epics", "## Ready", "/cortex-core:refine", "/cortex-overnight:overnight"):
+    for token in ("## Epics", "## Ready", "/cortex-lifecycle:refine", "/cortex-overnight:overnight"):
         assert token in render_src, (
             f"the renderer lost the {token!r} anchor — the block protocol regressed"
         )

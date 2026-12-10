@@ -29,15 +29,15 @@ def module():
 @pytest.mark.parametrize(
     "line,expected",
     [
-        ("Delegate to `/cortex-core:research`:", "research"),
+        ("Delegate to `/cortex-lifecycle:research`:", "research"),
         ("1. Invoke `/hmm`", "hmm"),
         ("Invoke the `/cortex-core:pick` skill to break the tie", "pick"),
         ("invoke the `critical-review` skill with the plan artifact", "critical-review"),
-        ("dispatch the `/cortex-core:refine` skill now", "refine"),
+        ("dispatch the `/cortex-lifecycle:refine` skill now", "refine"),
         ("Delegate to `/cortex-overnight:overnight`:", "overnight"),
         ("Invoke the `/cortex-overnight:morning-review` skill", "morning-review"),
         ("see the `research.md` file", None),
-        ("the `/cortex-core:research` output was useful", None),
+        ("the `/cortex-lifecycle:research` output was useful", None),
     ],
 )
 def test_invocation_regex(module, line, expected):

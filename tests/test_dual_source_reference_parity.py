@@ -44,18 +44,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Resolve via: grep -n "SKILLS=(" justfile
 PLUGINS: dict[str, tuple[str, ...]] = {
     "cortex-core": (
-        "commit",
-        "pr",
-        "lifecycle",
         "backlog-author",
         "requirements",
-        "research",
-        "discovery",
-        "refine",
-        "dev",
-        "diagnose",
-        "critical-review",
         "interview",
+        "hmm",
+        "pick",
+    ),
+    "cortex-lifecycle": (
+        "dev",
+        "discovery",
+        "research",
+        "refine",
+        "build",
+        "critical-review",
     ),
     "cortex-overnight": (
         "overnight",

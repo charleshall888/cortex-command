@@ -9,7 +9,7 @@ building, and installing plugins directly from this checkout.
 
 Every `plugins/*/` directory is classified as one of two kinds:
 
-- **Build-output plugins** (`cortex-core`, `cortex-overnight`)
+- **Build-output plugins** (`cortex-core`, `cortex-lifecycle`, `cortex-overnight`, `cortex-backlog`)
   — assembled from top-level sources (`skills/`, `bin/cortex-*`,
   `hooks/cortex-*.sh`, `claude/hooks/cortex-*.sh`) by `just build-plugin`.
   The assembled tree is committed; never edit it by hand.

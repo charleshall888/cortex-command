@@ -77,7 +77,7 @@ Run the orchestrator-review protocol (propagated **orchestrator-review** path) f
 
 Use the tier and criticality `reconcile-clarify` just set (`cortex-lifecycle-state --feature {feature}` if not in context; that read wins over Clarify's original value). `"corrupted": true` → run the review rather than skip.
 
-**Run** `/cortex-core:critical-review` on the spec, showing its summary before approval, when `tier = complex` AND `criticality ∈ {medium, high, critical}` — or when the backend ≠ `cortex-backlog` AND the condition failed only because `tier = simple` AND research.md exists (a safety net: on a non-local backend Clarify may have been skipped, leaving the default `simple/medium`; the local path reads tier from frontmatter). Otherwise skip to approval. This review runs at spec only; end-of-implementation review catches the rest.
+**Run** `/cortex-lifecycle:critical-review` on the spec, showing its summary before approval, when `tier = complex` AND `criticality ∈ {medium, high, critical}` — or when the backend ≠ `cortex-backlog` AND the condition failed only because `tier = simple` AND research.md exists (a safety net: on a non-local backend Clarify may have been skipped, leaving the default `simple/medium`; the local path reads tier from frontmatter). Otherwise skip to approval. This review runs at spec only; end-of-implementation review catches the rest.
 
 ### 4. Approval
 
@@ -94,9 +94,9 @@ cortex-lifecycle-advance spec-approve --feature <name> --decision <approved|canc
   [--emit-transition|--no-emit-transition] [--areas <a> <b>|--clear-areas]
 ```
 
-The verb records consent, writes the spec-exit transition (when the flag says so), and writes `status:refined` + `spec` + `areas` back per backend. Act on the returned `state`; never work it out yourself. `/cortex-core:refine` passes `--no-emit-transition`; only this verb writes the `specify→plan` row.
+The verb records consent, writes the spec-exit transition (when the flag says so), and writes `status:refined` + `spec` + `areas` back per backend. Act on the returned `state`; never work it out yourself. `/cortex-lifecycle:refine` passes `--no-emit-transition`; only this verb writes the `specify→plan` row.
 
-- `approved` / `approved-direct` → done. `approved-direct` means the verb sent the spec exit down the short road (simple tier, low/medium criticality), which `/cortex-core:build` reads to skip Plan.
+- `approved` / `approved-direct` → done. `approved-direct` means the verb sent the spec exit down the short road (simple tier, low/medium criticality), which `/cortex-lifecycle:build` reads to skip Plan.
 - `revise` → nothing recorded; collect changes, revise, re-present. Only the final Approve records consent.
 - `cancelled` → `lifecycle_cancelled` recorded; stop.
 - `error` → show `message`, stop. Exit 2 → ambiguous backlog slug; apply backlog-writeback.md's rule and re-run. Missing verb → stop and ask the operator to install or upgrade the cortex-command CLI; never record approval, transition, or write-back by hand.

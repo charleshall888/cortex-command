@@ -8,9 +8,9 @@
 # Also exports LIFECYCLE_SESSION_ID (from the hook input's session_id) so
 # the lifecycle skill's Register-session step and consumers like
 # bin/cortex-invocation-report see a non-empty session identity even when
-# the cortex-overnight plugin (whose scan-lifecycle hook also injects it)
+# the cortex-lifecycle plugin (whose scan-lifecycle hook also injects it)
 # is not installed. The paired SessionEnd cleaner is
-# hooks/cortex-cleanup-session.sh, registered in this plugin's hooks.json.
+# hooks/cortex-cleanup-session.sh, registered in cortex-lifecycle's hooks.json.
 #
 # Cortex-shape gate: exits 0 silently if $CWD/cortex/lifecycle/ does not
 # exist, matching the gate at hooks/cortex-scan-lifecycle.sh:29. This

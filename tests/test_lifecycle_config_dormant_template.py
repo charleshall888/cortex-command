@@ -60,7 +60,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE_PATHS = (
     REPO_ROOT / "cortex_command" / "init" / "templates" / "cortex" / "lifecycle.config.md",
     REPO_ROOT / "skills" / "build" / "assets" / "lifecycle.config.md",
-    REPO_ROOT / "plugins" / "cortex-core" / "skills" / "build" / "assets" / "lifecycle.config.md",
+    REPO_ROOT / "plugins" / "cortex-lifecycle" / "skills" / "build" / "assets" / "lifecycle.config.md",
 )
 
 

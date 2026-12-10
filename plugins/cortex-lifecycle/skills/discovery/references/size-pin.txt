@@ -1,0 +1,2 @@
+9522
+# raised: plugin rename cortex-core to cortex-lifecycle adds five bytes per slash-command mention of a moved skill, no prose was added, lifecycle-id=521, date=2026-12-10

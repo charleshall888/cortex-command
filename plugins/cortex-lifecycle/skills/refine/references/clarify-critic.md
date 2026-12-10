@@ -55,7 +55,7 @@ End with: "These are the objections. Proceed as you see fit."
 
 ## Disposition
 
-Sort each objection as **Apply** (fix without comment), **Dismiss** (also when it rests on an assumption the source rules out), or **Ask** — the same logic as `/cortex-core:critical-review` Step 7. Decide on evidence you can check. Apply only when the fix is clear and you are sure; else Ask. Asks join §4's list. The only output is the event below.
+Sort each objection as **Apply** (fix without comment), **Dismiss** (also when it rests on an assumption the source rules out), or **Ask** — the same logic as `/cortex-lifecycle:critical-review` Step 7. Decide on evidence you can check. Apply only when the fix is clear and you are sure; else Ask. Asks join §4's list. The only output is the event below.
 
 ## Event
 

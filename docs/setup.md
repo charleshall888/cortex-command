@@ -24,12 +24,13 @@ cortex-command ships as a set of Claude Code plugins (with a bundled `cortex` CL
 
 ```
 /plugin install cortex-core@cortex-command
-/plugin install cortex-overnight@cortex-command
+/plugin install cortex-lifecycle@cortex-command   # optional: spec-driven lifecycle
+/plugin install cortex-overnight@cortex-command   # optional: needs cortex-lifecycle
 ```
 
-**That's it** — the skills are live in your session. `cortex-core` is the interactive lifecycle; `cortex-overnight` adds autonomous overnight runs and auto-bundles the `cortex` CLI + an MCP server. (You never need an explicit CLI install — the overnight MCP server installs it on first use.)
+**That's it** — the skills are live in your session. `cortex-core` is the lightweight base (hmm, pick, interview, requirements, backlog-author, and the commit and worktree hooks). `cortex-lifecycle` is opt-in: it adds the spec-driven lifecycle (dev, discovery, research, refine, build, critical-review) and its session hooks. `cortex-overnight` adds autonomous overnight runs and auto-bundles the `cortex` CLI + an MCP server. (You never need an explicit CLI install — the overnight MCP server installs it on first use.)
 
-**3. Set up each repo (recommended)** — in each repo you work in, run `cortex init` to scaffold the `cortex/` workspace and register its sandbox path, so the core skills (lifecycle, refine, backlog) and overnight all run cleanly:
+**3. Set up each repo (recommended)** — in each repo you work in, run `cortex init` to scaffold the `cortex/` workspace and register its sandbox path, so the skills (requirements, backlog, and the lifecycle skills if installed) and overnight all run cleanly:
 
 ```
 cortex init
@@ -46,12 +47,13 @@ The rest of this guide is reference material — the section titles below stay v
 <details>
 <summary>The full plugin roster, per-plugin prerequisites, and installing the <code>cortex</code> CLI directly.</summary>
 
-The four available plugins are:
+The five available plugins are:
 
 | Plugin | Description |
 |--------|-------------|
 | android-dev-extras | Android development skills vendored from Google's Android Skills (Apache 2.0): R8 analyzer, edge-to-edge migration, and Android CLI orchestration |
-| cortex-core | Interactive Claude Code skills, hooks, and CLI utilities from cortex-command for day-to-day development workflows |
+| cortex-core | Lightweight interactive skills (hmm, pick, interview, requirements, backlog-author), commit and worktree hooks, and CLI utilities |
+| cortex-lifecycle | Opt-in spec-driven lifecycle: dev, discovery, research, refine, build, and critical-review, plus the lifecycle session hooks |
 | cortex-backlog | Interactive backlog management skill — local `cortex/backlog/` ticket files with YAML frontmatter, extracted from cortex-core so repos that track work in an external tracker can omit it |
 | cortex-overnight | Integrates the cortex MCP server and overnight skill runner hooks to drive autonomous lifecycle execution |
 
@@ -61,6 +63,8 @@ Install any of them with `/plugin install <name>@cortex-command`.
 
 - **`cortex-overnight`** requires `uv` and the `cortex` CLI on your `PATH`. The MCP server auto-installs `cortex` on first tool call when it is missing (set `CORTEX_AUTO_INSTALL=0` to opt out and receive a notice instead). It also probes for `uv` at startup and refuses to run if `uv` is not on `PATH`. macOS GUI-launched Claude Code processes do not inherit the same `PATH` as a Terminal session — if `uv` is on `PATH` in your shell but the MCP server still reports it missing, see the auto-install error message and add `uv`'s install directory to `~/.zshenv` (or `~/.bash_profile`) so GUI-launched processes pick it up.
 - **`cortex-core`** shell-side bin shims (`cortex-jcc` and the other `cortex-*` tools) need to be invoked from inside a cortex project directory (one containing a `cortex/` umbrella directory), or with `CORTEX_REPO_ROOT=/path/to/your/project` exported. The in-Claude skills work without setup. The shims error explicitly with the missing-project message when neither condition holds.
+- **`cortex-lifecycle`** is optional. It declares a dependency on `cortex-core`, so Claude Code installs and enables core with it. Without it, a repo gets no lifecycle skills and no lifecycle hooks (no SessionStart lifecycle scan, no Stop auto-continue).
+- **`cortex-overnight`** declares a dependency on `cortex-lifecycle`, because the runner drives refined tickets through the build lifecycle.
 - **`cortex-backlog`** is optional — install it to get the local `cortex/backlog/` interactive surface (the `/cortex-backlog:backlog` skill). It depends on `cortex-core` (the moved backlog skill resolves `backlog-author` from core); without it the backlog engine and `backlog-author` still ship in `cortex-core`.
 
 **Do not add via a direct `marketplace.json` URL.** Use the `owner/repo` git form (`/plugin marketplace add charleshall888/cortex-command`). Do **not** add the marketplace by passing a raw `marketplace.json` URL — relative-path `source` fields only resolve against a git checkout, so the URL form silently breaks plugin installs.
@@ -111,9 +115,9 @@ cortex/.cortex-init       cortex/README.md
 .gitignore   ← updated with cortex ignore entries
 ```
 
-Then run `/cortex-core:refine <feature>` to earn an approved spec, followed by `/cortex-core:build <feature>` to take it through plan → implement → review → complete. Both produce and read `cortex/lifecycle/<feature>/`, and re-running either in a later session resumes from the current phase recorded in that feature's `events.log`. This sequence — `cortex init`, then refine, then build — is the end-to-end verification that both the CLI scaffold and the skills work in your environment.
+With the `cortex-lifecycle` plugin installed, run `/cortex-lifecycle:refine <feature>` to earn an approved spec, followed by `/cortex-lifecycle:build <feature>` to take it through plan → implement → review → complete. Both produce and read `cortex/lifecycle/<feature>/`, and re-running either in a later session resumes from the current phase recorded in that feature's `events.log`. This sequence — `cortex init`, then refine, then build — is the end-to-end verification that both the CLI scaffold and the skills work in your environment.
 
-**`cortex/lifecycle.config.md` schema** — `cortex init` scaffolds this file with YAML frontmatter for project-specific overrides. The annotated, canonical field list lives in the cortex-core plugin asset `skills/build/assets/lifecycle.config.md` — a parity test (developer-run `just test`, and a blocking `validate.yml` CI step) checks its frontmatter stays byte-identical to what `cortex init` scaffolds (see ADR-0017), so that asset is the single place to read the scaffolded schema rather than re-listing it here.
+**`cortex/lifecycle.config.md` schema** — `cortex init` scaffolds this file with YAML frontmatter for project-specific overrides. The annotated, canonical field list lives in the cortex-lifecycle plugin asset `skills/build/assets/lifecycle.config.md` — a parity test (developer-run `just test`, and a blocking `validate.yml` CI step) checks its frontmatter stays byte-identical to what `cortex init` scaffolds (see ADR-0017), so that asset is the single place to read the scaffolded schema rather than re-listing it here.
 
 Of the scaffolded keys, the ones consumed by code today are `test-command` (overnight runner test step), `commit-artifacts` (lifecycle-artifact staging), `demo-commands` (morning-review demo offer), `backlog.backend` (ticketing backend — default `cortex-backlog`, see ADR-0016), and `synthesizer_overnight_enabled` (gate for the overnight critical-tier dual-plan synthesizer). `type` is consumed too, but by skill prose rather than a parser.
 
@@ -219,6 +223,8 @@ This wraps `claude setup-token` (opens a browser for OAuth), captures the printe
 <summary>Auto-update, the in-flight install guard, <code>uv</code> foot-guns, and the full <code>cortex</code> command list.</summary>
 
 Turn on auto-update for the cortex-command marketplace plugins from inside Claude Code. With auto-update enabled, Claude Code refreshes the plugin in the background and the next MCP tool call detects the embedded `CLI_PIN` bump and auto-installs the matching `cortex` CLI tag via `uv tool install --reinstall`. With auto-update disabled, the plugin and CLI stay pinned to whatever pair you installed — schema versions still match, so the stale pair keeps working.
+
+**Upgrading from a version before the `cortex-lifecycle` split.** `dev`, `discovery`, `research`, `refine`, `build`, and `critical-review` moved out of `cortex-core`. Their commands are now `/cortex-lifecycle:<name>` (was `/cortex-core:<name>`). To keep them, run `/plugin install cortex-lifecycle@cortex-command`. If you use `cortex-overnight`, its next update installs `cortex-lifecycle` for you as a dependency.
 
 For the full design — two-layer architecture, component map, release ritual, the wheel-vs-editable and Bash-tool subprocess carve-outs, and the intent-vs-currently-wired audit — see [`docs/internals/auto-update.md`](internals/auto-update.md).
 

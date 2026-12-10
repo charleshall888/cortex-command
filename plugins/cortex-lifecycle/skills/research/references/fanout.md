@@ -1,6 +1,6 @@
 # Research Fan-Out
 
-Shared by `/cortex-core:research` and `/cortex-core:discovery`.
+Shared by `/cortex-lifecycle:research` and `/cortex-lifecycle:discovery`.
 
 ## Count matrix
 

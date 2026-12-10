@@ -27,14 +27,14 @@ For the full skill inventory and per-skill trigger details, see [skills-referenc
 ```mermaid
 graph TD
     START([New idea / request])
-    DEV["/cortex-core:dev · routing hub"]
+    DEV["/cortex-lifecycle:dev · routing hub"]
 
-    LC["/cortex-core:build\ninteractive · single feature\nPlan → Implement → Review → Complete"]
-    DISC["/cortex-core:discovery\nresearch + decompose\ncreates backlog tickets"]
+    LC["/cortex-lifecycle:build\ninteractive · single feature\nPlan → Implement → Review → Complete"]
+    DISC["/cortex-lifecycle:discovery\nresearch + decompose\ncreates backlog tickets"]
     BACKLOG[("Backlog<br/>draft → refined → complete")]
     REQ([cortex/requirements/project.md])
 
-    REFINE["/cortex-core:refine\nClarify → Research → Specify\nsets status: refined"]
+    REFINE["/cortex-lifecycle:refine\nClarify → Research → Specify\nsets status: refined"]
     GATE{"Readiness\ngate\nresearch ✓  spec ✓"}
 
     OVN["/cortex-overnight:overnight\nselect · plan · execute\nparallel workers per feature"]
@@ -77,7 +77,7 @@ graph TD
 +---------+    +----------+    +---------+    +--------+    +-----------+    +--------+    +----------+
 | Clarify +--> | Research +--> | Specify +--> |  Plan  +--> | Implement +--> | Review +--> | Complete |
 +---------+    +----------+    +---------+    +--------+    +-----------+    +--------+    +----------+
-[________________ /cortex-core:refine _______________]
+[________________ /cortex-lifecycle:refine _______________]
                                                                   |              |
                                                                   |  [rework]    |
                                                                   ^--------------+
@@ -107,9 +107,9 @@ Review phase conditions:
 
 Complexity is one of three tiers (`TIER_VOCABULARY` in `cortex_command/common.py`), set during Clarify. Size is not the test — what separates them is how much is genuinely undecided:
 
-- **Simple**: you already know the approach, or one read confirms it; nothing to decide. **No lifecycle at all** — `/cortex-core:dev` implements it in the conversation, commits, and closes the ticket, and `/cortex-core:refine` stops if Clarify lands here. No `cortex/lifecycle/{slug}/` directory is created.
+- **Simple**: you already know the approach, or one read confirms it; nothing to decide. **No lifecycle at all** — `/cortex-lifecycle:dev` implements it in the conversation, commits, and closes the ticket, and `/cortex-lifecycle:refine` stops if Clarify lands here. No `cortex/lifecycle/{slug}/` directory is created.
 - **Moderate**: takes the short road. Clarify → Research → Specify → Implement → Complete; skips Plan and Review unless criticality forces Review.
-- **Complex**: takes the full road, including Plan and Review, and admits `/cortex-core:critical-review` at spec.
+- **Complex**: takes the full road, including Plan and Review, and admits `/cortex-lifecycle:critical-review` at spec.
 
 One predicate carves both roads: `tier == complex` (or criticality in {high, critical}) takes the long road; everything else takes the short one. Moderate and simple are indistinguishable to that predicate — what separates them is that simple is routed out before a lifecycle exists.
 
@@ -130,23 +130,23 @@ Research fan-out is always parallel and sized by a tier×criticality matrix (ran
 
 ## Workflow Narratives
 
-> **See also:** [Interactive Phases Guide](interactive-phases.md) — covers what questions to expect, what each phase produces, and how artifacts flow between `/cortex-core:build`, `/cortex-core:refine`, and `/cortex-core:discovery`.
+> **See also:** [Interactive Phases Guide](interactive-phases.md) — covers what questions to expect, what each phase produces, and how artifacts flow between `/cortex-lifecycle:build`, `/cortex-lifecycle:refine`, and `/cortex-lifecycle:discovery`.
 
 ### 1. Structured Single-Feature
 
-The most common path. The user asks `/cortex-core:dev` what to work on, or names a specific feature. `/cortex-core:dev` classifies the request as a single feature above the `simple` tier (a `simple` one it would just implement on the spot) and routes by the ticket's readiness: no `spec:` field yet → `/cortex-core:refine feature-name`; already `status: refined` with a `spec:` → `/cortex-core:build feature-name`. Refine starts with a Clarify phase — focused questions about scope, complexity, and criticality — then runs research (codebase exploration plus a read of `cortex/requirements/project.md`), then moves to specify, where an interview surfaces acceptance criteria, and stops. Build picks up from there: planning produces a task breakdown that the orchestrator reviews before approval, and implementation proceeds as a series of commits, one per task *(PreToolUse hook: `hooks/cortex-validate-commit.sh` fires here and blocks any `git commit` whose message fails the style rules)*. If the feature is complex tier (novel pattern, ambiguous scope) or high/critical criticality, the review phase runs a multi-agent verdict — several reviewers in parallel, then a cross-validator. On completion, `events.log` is updated, the backlog item is closed, and a PR is created.
+The most common path. The user asks `/cortex-lifecycle:dev` what to work on, or names a specific feature. `/cortex-lifecycle:dev` classifies the request as a single feature above the `simple` tier (a `simple` one it would just implement on the spot) and routes by the ticket's readiness: no `spec:` field yet → `/cortex-lifecycle:refine feature-name`; already `status: refined` with a `spec:` → `/cortex-lifecycle:build feature-name`. Refine starts with a Clarify phase — focused questions about scope, complexity, and criticality — then runs research (codebase exploration plus a read of `cortex/requirements/project.md`), then moves to specify, where an interview surfaces acceptance criteria, and stops. Build picks up from there: planning produces a task breakdown that the orchestrator reviews before approval, and implementation proceeds as a series of commits, one per task *(PreToolUse hook: `hooks/cortex-validate-commit.sh` fires here and blocks any `git commit` whose message fails the style rules)*. If the feature is complex tier (novel pattern, ambiguous scope) or high/critical criticality, the review phase runs a multi-agent verdict — several reviewers in parallel, then a cross-validator. On completion, `events.log` is updated, the backlog item is closed, and a PR is created.
 
 ### 2. Multiple Features via /cortex-overnight:overnight
 
-When multiple backlog items are ready, the user runs `/cortex-core:refine` per feature to produce `research.md` and `spec.md` for each, then `/cortex-overnight:overnight` to plan and execute them in a batch. The overnight runner creates git worktrees (one per feature) *(WorktreeCreate hook fires here, setting up branch isolation for each worker)*, dispatches feature workers using the `cortex_command/pipeline/` execution module, and merges results into an integration branch. `/cortex-overnight:morning-review` closes the loop — reading the overnight report, closing completed lifecycles, and surfacing any features that need follow-up.
+When multiple backlog items are ready, the user runs `/cortex-lifecycle:refine` per feature to produce `research.md` and `spec.md` for each, then `/cortex-overnight:overnight` to plan and execute them in a batch. The overnight runner creates git worktrees (one per feature) *(WorktreeCreate hook fires here, setting up branch isolation for each worker)*, dispatches feature workers using the `cortex_command/pipeline/` execution module, and merges results into an integration branch. `/cortex-overnight:morning-review` closes the loop — reading the overnight report, closing completed lifecycles, and surfacing any features that need follow-up.
 
 ### 3. Autonomous Overnight
 
-In the evening, the user runs `/cortex-overnight:overnight` to plan a batch of features for unattended execution *(SessionStart hook: `plugins/cortex-overnight/hooks/cortex-scan-lifecycle.sh` fires here, injecting `LIFECYCLE_SESSION_ID` and active feature state into context so the session begins oriented to current work)*. **Prerequisite**: selected features must already have discovery artifacts (`research:` and `spec:` fields in their backlog YAML frontmatter) — `/cortex-overnight:overnight` does not run interactive research or spec phases. The plan lists the eligible features and estimated duration; after user approval, the runner detaches in a tmux session and begins working. Through the night, the runner selects features from the approved batch, creates branches, and runs lead agents with a tier-based conflict-aware scheduling system to avoid resource contention. Each feature picks up at the plan phase (or implement, if already planned). In the morning, `/cortex-overnight:morning-review` walks the overnight report: it reads `cortex/lifecycle/morning-report.md`, closes completed lifecycles, merges approved PRs, and surfaces any features that need follow-up. For the full architecture and operational guide, see [Overnight: In Depth](overnight.md).
+In the evening, the user runs `/cortex-overnight:overnight` to plan a batch of features for unattended execution *(SessionStart hook: `plugins/cortex-lifecycle/hooks/cortex-scan-lifecycle.sh` fires here, injecting `LIFECYCLE_SESSION_ID` and active feature state into context so the session begins oriented to current work)*. **Prerequisite**: selected features must already have discovery artifacts (`research:` and `spec:` fields in their backlog YAML frontmatter) — `/cortex-overnight:overnight` does not run interactive research or spec phases. The plan lists the eligible features and estimated duration; after user approval, the runner detaches in a tmux session and begins working. Through the night, the runner selects features from the approved batch, creates branches, and runs lead agents with a tier-based conflict-aware scheduling system to avoid resource contention. Each feature picks up at the plan phase (or implement, if already planned). In the morning, `/cortex-overnight:morning-review` walks the overnight report: it reads `cortex/lifecycle/morning-report.md`, closes completed lifecycles, merges approved PRs, and surfaces any features that need follow-up. For the full architecture and operational guide, see [Overnight: In Depth](overnight.md).
 
 ### 4. Discovery to Backlog
 
-The user has a vague topic or area of uncertainty rather than a concrete feature. `/cortex-core:discovery topic` runs a deep research phase — exploring the codebase, reading requirements, and potentially searching external sources — then produces a structured spec and decomposes the work into discrete backlog tickets. Each ticket gets YAML frontmatter that may include `research:` and `spec:` fields pointing to the discovery artifacts. When the user later runs `/cortex-backlog:backlog pick` on one of those tickets, those artifacts are what `/cortex-core:build` requires — so the ticket can go straight to build, bootstrapping directly into planning without a separate `/cortex-core:refine` pass.
+The user has a vague topic or area of uncertainty rather than a concrete feature. `/cortex-lifecycle:discovery topic` runs a deep research phase — exploring the codebase, reading requirements, and potentially searching external sources — then produces a structured spec and decomposes the work into discrete backlog tickets. Each ticket gets YAML frontmatter that may include `research:` and `spec:` fields pointing to the discovery artifacts. When the user later runs `/cortex-backlog:backlog pick` on one of those tickets, those artifacts are what `/cortex-lifecycle:build` requires — so the ticket can go straight to build, bootstrapping directly into planning without a separate `/cortex-lifecycle:refine` pass.
 
 ---
 
@@ -157,10 +157,10 @@ Hooks in `hooks/` are shared entry points. Hooks in `claude/hooks/` are specific
 | File | Event | Purpose | Agents |
 |------|-------|---------|--------|
 | `plugins/cortex-core/hooks/cortex-validate-commit.sh` | PreToolUse | Validate commit message: imperative mood, ≤72 chars subject, no trailing period, blank line before body | Claude only |
-| `plugins/cortex-overnight/hooks/cortex-scan-lifecycle.sh` | SessionStart | Inject `LIFECYCLE_SESSION_ID`, active feature state, and overnight execution state into context | Claude only |
+| `plugins/cortex-lifecycle/hooks/cortex-scan-lifecycle.sh` | SessionStart | Inject `LIFECYCLE_SESSION_ID`, active feature state, and overnight execution state into context | Claude only |
 | *desktop notifier* | Stop, Notification | Desktop notifications via terminal-notifier when Claude needs input or completes (macOS) — user/machine-config responsibility; no script shipped by this repo | Claude only |
-| `plugins/cortex-core/hooks/cortex-lifecycle-continue.sh` | Stop | Resume the build loop when it ends a turn at a non-pausing phase (`review`, `complete`) of the lifecycle bound to *this* session. Exits on a single directory test where no lifecycle exists. Nudges once per unit of real lifecycle progress (keyed on state + event count), so conversational turns are never hijacked; hard backstop at 10 per feature. Disabled per-lifecycle by `touch cortex/lifecycle/<slug>/.autocontinue-off` or globally by `CORTEX_NO_AUTOCONTINUE=1` | Claude only |
-| `plugins/cortex-overnight/hooks/cortex-cleanup-session.sh` | SessionEnd | Remove `.session` lock files from `cortex/lifecycle/*/` when a Claude Code session ends (skips on `/clear`) | Claude only |
+| `plugins/cortex-lifecycle/hooks/cortex-lifecycle-continue.sh` | Stop | Resume the build loop when it ends a turn at a non-pausing phase (`review`, `complete`) of the lifecycle bound to *this* session. Exits on a single directory test where no lifecycle exists. Nudges once per unit of real lifecycle progress (keyed on state + event count), so conversational turns are never hijacked; hard backstop at 10 per feature. Disabled per-lifecycle by `touch cortex/lifecycle/<slug>/.autocontinue-off` or globally by `CORTEX_NO_AUTOCONTINUE=1` | Claude only |
+| `plugins/cortex-lifecycle/hooks/cortex-cleanup-session.sh` | SessionEnd | Remove `.session` lock files from `cortex/lifecycle/*/` when a Claude Code session ends (skips on `/clear`) | Claude only |
 | `plugins/cortex-overnight/hooks/cortex-permission-audit-log.sh` | Notification (permission_prompt) | Append one line per permission prompt to a session-scoped log in `$TMPDIR` for sandbox tuning diagnostics | Claude only |
 | `plugins/cortex-overnight/hooks/cortex-tool-failure-tracker.sh` | PostToolUse (Bash) | Track Bash tool failures by exit code; surface a warning via `additionalContext` after 3 failures for the same tool in one session | Claude only |
 | `claude/hooks/cortex-skill-edit-advisor.sh` (unregistered) | PostToolUse (Write\|Edit) | Advise on skill editing best practices when a Write or Edit touches a file inside `skills/` | Claude only |
@@ -213,7 +213,7 @@ Key rules:
 Hooks that need request context receive a JSON object on **stdin** before they write any output. The schema varies by event type:
 
 - **`PreToolUse`** — `{"tool_name": "Bash", "tool_input": {"command": "..."}, ...}`. Used by `cortex-validate-commit.sh` to extract the git commit command and its message.
-- **`SessionStart`** — `{"cwd": "/path/to/project", "session_id": "...", ...}`. Used by `plugins/cortex-overnight/hooks/cortex-scan-lifecycle.sh` to discover active lifecycle features under the session's repo root.
+- **`SessionStart`** — `{"cwd": "/path/to/project", "session_id": "...", ...}`. Used by `plugins/cortex-lifecycle/hooks/cortex-scan-lifecycle.sh` to discover active lifecycle features under the session's repo root.
 - **`WorktreeCreate`** — `{"cwd": "...", "name": "...", "session_id": "...", "hook_event_name": "WorktreeCreate"}`. `cortex-worktree-create.sh` reads `cwd` and `name` to construct the worktree path and branch name.
 - **`Notification`** — `{"hook_event_name": "Notification", "notification_type": "permission_prompt", "message": "...", "title": "..."}`. Used by `cortex-permission-audit-log.sh` to log the prompt. Note: `hook_event_name` is always `"Notification"` for all notification events; `notification_type` discriminates between event subtypes.
 
@@ -248,17 +248,17 @@ For overnight runner operations and architecture (state schemas, recovery, allow
 
 ## Integration Points
 
-1. **events.log** — Append-only per-feature lifecycle journal stored at `cortex/lifecycle/{feature}/events.log`. Phase transitions write structured entries; `/cortex-core:build resume` reads the log to determine which phase to restart from. `/cortex-overnight:morning-review` scans it to identify completions. Powers all progress reporting.
+1. **events.log** — Append-only per-feature lifecycle journal stored at `cortex/lifecycle/{feature}/events.log`. Phase transitions write structured entries; `/cortex-lifecycle:build resume` reads the log to determine which phase to restart from. `/cortex-overnight:morning-review` scans it to identify completions. Powers all progress reporting.
 
 2. **cortex-scan-lifecycle hook** — Runs at SessionStart and injects `LIFECYCLE_SESSION_ID`, the active feature's current phase, and overnight execution state into the session context. This is what makes the system appear continuous across `/clear` invocations and new terminal sessions.
 
 3. **cortex-validate-commit hook** — Pre-execution gate on all `git commit` commands. Enforces imperative mood, ≤72-character subject line, no trailing period, and a blank line before the body.
 
-4. **Backlog index** (`cortex/backlog/index.md`) — Generated locally and **not version-controlled**; regenerated on demand by `/cortex-backlog:backlog reindex`, on every `cortex-update-item`, and by consumers that read it when it is absent. `/cortex-core:dev` reads it during triage to identify ready work. Items are auto-closed by `/cortex-core:build complete` and `/cortex-overnight:morning-review`, keeping the index current without manual intervention.
+4. **Backlog index** (`cortex/backlog/index.md`) — Generated locally and **not version-controlled**; regenerated on demand by `/cortex-backlog:backlog reindex`, on every `cortex-update-item`, and by consumers that read it when it is absent. `/cortex-lifecycle:dev` reads it during triage to identify ready work. Items are auto-closed by `/cortex-lifecycle:build complete` and `/cortex-overnight:morning-review`, keeping the index current without manual intervention.
 
 5. **pipeline-state.json** — Persistent execution state written by the overnight runner's `cortex_command/pipeline/state.py`. Records which features are complete, in-progress, or blocked. Enables the overnight runner to resume interrupted execution — features already merged are skipped when the runner restarts.
 
-6. **Discovery bootstrap** — When `/cortex-core:build` starts a feature, it checks the backlog item's YAML frontmatter for `research:` and `spec:` fields. If those fields point to existing artifacts from a prior `/cortex-core:discovery` run, it copies them into `cortex/lifecycle/{feature}/` and skips the research and specify phases entirely, saving hours of redundant exploration.
+6. **Discovery bootstrap** — When `/cortex-lifecycle:build` starts a feature, it checks the backlog item's YAML frontmatter for `research:` and `spec:` fields. If those fields point to existing artifacts from a prior `/cortex-lifecycle:discovery` run, it copies them into `cortex/lifecycle/{feature}/` and skips the research and specify phases entirely, saving hours of redundant exploration.
 
 7. **requirements context** — `cortex/requirements/project.md` and per-area requirement files inform both lifecycle research and discovery sessions. The `/cortex-core:requirements` skill maintains them. They act as a stable design compass that keeps individual feature work aligned with broader project goals.
 

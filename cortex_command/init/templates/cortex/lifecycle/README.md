@@ -7,7 +7,8 @@ produced by the lifecycle phases.
 ## Phases
 
 Lifecycle phases are entered after a clarify step (run via
-`/cortex-core:refine` for clarification + research + spec). The lifecycle
+`/cortex-lifecycle:refine`, from the opt-in cortex-lifecycle plugin, for
+clarification + research + spec). The lifecycle
 phase enum recognized by the harness contains the following values:
 
 1. **research** - gather context; produce `research.md`

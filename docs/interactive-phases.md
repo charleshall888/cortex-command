@@ -2,9 +2,9 @@
 
 # Interactive Phases Guide
 
-**For:** Users running their first `/cortex-core:build` or `/cortex-core:refine` — or anyone wanting to understand how interactive phases work.  **Assumes:** Basic familiarity with Claude Code skills.
+**For:** Users running their first `/cortex-lifecycle:build` or `/cortex-lifecycle:refine` — or anyone wanting to understand how interactive phases work.  **Assumes:** Basic familiarity with Claude Code skills.
 
-When you invoke `/cortex-core:build`, `/cortex-core:refine`, `/cortex-core:discovery`, or `/interview`, the agent pauses to ask questions and produce artifacts. This guide explains what each interactive phase produces, what questions to expect, and how the artifacts flow between skills. Read this before your first `/cortex-core:refine` or `/cortex-core:build` run to avoid surprises.
+When you invoke `/cortex-lifecycle:build`, `/cortex-lifecycle:refine`, `/cortex-lifecycle:discovery`, or `/interview`, the agent pauses to ask questions and produce artifacts. This guide explains what each interactive phase produces, what questions to expect, and how the artifacts flow between skills. Read this before your first `/cortex-lifecycle:refine` or `/cortex-lifecycle:build` run to avoid surprises.
 
 ---
 
@@ -13,18 +13,18 @@ When you invoke `/cortex-core:build`, `/cortex-core:refine`, `/cortex-core:disco
 The skills form a pipeline. Each skill produces artifacts that the next skill consumes:
 
 ```
-/cortex-core:discovery
+/cortex-lifecycle:discovery
     |
     v
 backlog tickets (cortex/backlog/NNN-slug.md)
     |
-    v  (/cortex-core:refine or /cortex-core:build picks up discovery artifacts automatically)
-/cortex-core:refine  (Clarify → Research → Spec)
+    v  (/cortex-lifecycle:refine or /cortex-lifecycle:build picks up discovery artifacts automatically)
+/cortex-lifecycle:refine  (Clarify → Research → Spec)
          -->  cortex/lifecycle/{slug}/research.md
          -->  cortex/lifecycle/{slug}/spec.md
     |
     v
-/cortex-core:build (plan phase)
+/cortex-lifecycle:build (plan phase)
     |
     v
 cortex/lifecycle/{slug}/plan.md
@@ -36,13 +36,13 @@ Implement (commits to git)
 cortex/lifecycle/{slug}/review.md  (complex tier / high / critical criticality only)
 ```
 
-You do not need to run all three skills — `/cortex-core:build` on a fresh feature covers the full journey. The other skills exist for partial workflows: `/cortex-core:discovery` when you have a vague idea, and `/cortex-core:refine` when you want to prepare a backlog item before overnight execution.
+You do not need to run all three skills — `/cortex-lifecycle:build` on a fresh feature covers the full journey. The other skills exist for partial workflows: `/cortex-lifecycle:discovery` when you have a vague idea, and `/cortex-lifecycle:refine` when you want to prepare a backlog item before overnight execution.
 
 ---
 
-## /cortex-core:build — Full Feature Lifecycle
+## /cortex-lifecycle:build — Full Feature Lifecycle
 
-`/cortex-core:build <feature>` drives a feature from idea to merged code. The early phases (Clarify, Research, Specify) are delegated to `/cortex-core:refine` internally; the later phases (Plan, Implement, Review, Complete) run directly in the lifecycle context.
+`/cortex-lifecycle:build <feature>` drives a feature from idea to merged code. The early phases (Clarify, Research, Specify) are delegated to `/cortex-lifecycle:refine` internally; the later phases (Plan, Implement, Review, Complete) run directly in the lifecycle context.
 
 ### Phase Sequence
 
@@ -79,7 +79,7 @@ The agent presents a draft spec and asks for approval. Review it carefully — o
 
 ### Resuming a Lifecycle
 
-`/cortex-core:build <feature>` can be run at any time. The skill detects the current phase by checking which artifacts exist in `cortex/lifecycle/{feature}/`:
+`/cortex-lifecycle:build <feature>` can be run at any time. The skill detects the current phase by checking which artifacts exist in `cortex/lifecycle/{feature}/`:
 
 - No directory → starts at Clarify
 - `research.md` exists, no `spec.md` → resumes at Specify
@@ -91,7 +91,7 @@ The agent presents a draft spec and asks for approval. Review it carefully — o
 
 Two parameters govern the lifecycle:
 
-- **Complexity tier** (`simple` | `moderate` | `complex`) — set during Clarify, governs research breadth and which phases run. `simple` means there is nothing to decide, and it gets **no lifecycle at all**: the agent implements it in the conversation and closes the ticket, and `/cortex-core:refine` stops rather than speccing it. `moderate` takes the short road, skipping Plan and Review. `complex` takes the full road and may use the critical-review skill on the spec.
+- **Complexity tier** (`simple` | `moderate` | `complex`) — set during Clarify, governs research breadth and which phases run. `simple` means there is nothing to decide, and it gets **no lifecycle at all**: the agent implements it in the conversation and closes the ticket, and `/cortex-lifecycle:refine` stops rather than speccing it. `moderate` takes the short road, skipping Plan and Review. `complex` takes the full road and may use the critical-review skill on the spec.
 - **Criticality** (`low` | `medium` | `high` | `critical`) — set during Clarify, sets research breadth and reviewer count, and forces Review for high/critical regardless of tier. It does **not** affect model selection; cortex selects no models (→ [ADR-0032](../cortex/adr/0032-cortex-selects-no-model.md)).
 
 Both can be overridden at any point by asking the agent to change them.
@@ -100,13 +100,13 @@ Both can be overridden at any point by asking the agent to change them.
 
 ---
 
-## /cortex-core:refine — Clarify → Research → Spec in One Invocation
+## /cortex-lifecycle:refine — Clarify → Research → Spec in One Invocation
 
-`/cortex-core:refine <item>` prepares a single backlog item for overnight autonomous execution. It runs exactly the same Clarify, Research, and Specify phases as `/cortex-core:build`, but stops before planning. When `/cortex-core:refine` completes, the backlog item has `status: refined` and a linked spec — the overnight runner can plan and execute it without further human input.
+`/cortex-lifecycle:refine <item>` prepares a single backlog item for overnight autonomous execution. It runs exactly the same Clarify, Research, and Specify phases as `/cortex-lifecycle:build`, but stops before planning. When `/cortex-lifecycle:refine` completes, the backlog item has `status: refined` and a linked spec — the overnight runner can plan and execute it without further human input.
 
-### When to Use /cortex-core:refine
+### When to Use /cortex-lifecycle:refine
 
-Use `/cortex-core:refine` when:
+Use `/cortex-lifecycle:refine` when:
 - You want to prepare a backlog item for the overnight runner
 - You want to review and approve the spec before the agent plans autonomously
 - You want to run Clarify and Research interactively on your schedule (morning) and defer planning to overnight
@@ -119,26 +119,26 @@ Use `/cortex-core:refine` when:
 | Research | Same as lifecycle Research | `cortex/lifecycle/{slug}/research.md` | Minimal |
 | Spec | Same as lifecycle Specify | `cortex/lifecycle/{slug}/spec.md` | Yes — spec approval required |
 
-After spec approval, `/cortex-core:refine` writes `status: refined` and `spec:` to the backlog item's YAML frontmatter. The next `/overnight` or `/cortex-core:build` run picks up these artifacts automatically and skips to planning.
+After spec approval, `/cortex-lifecycle:refine` writes `status: refined` and `spec:` to the backlog item's YAML frontmatter. The next `/overnight` or `/cortex-lifecycle:build` run picks up these artifacts automatically and skips to planning.
 
 ### State Resumption
 
-`/cortex-core:refine` resumes at the appropriate point:
+`/cortex-lifecycle:refine` resumes at the appropriate point:
 - If both `research.md` and `spec.md` exist, refine is complete and exits at Step 6. To re-run, the user must explicitly say so (e.g., "rerun refine"); re-running resets `status` to `in_progress` until the new spec is approved.
 - If `research.md` exists but not `spec.md`: resumes at Spec (applies a sufficiency check to verify the existing research covers the clarified intent)
 - Otherwise: starts at Clarify
 
 ### Stale Artifact Limitation
 
-The readiness gate (and `/cortex-core:build`'s phase detection) checks for artifact file existence only — it does not assess content freshness. A `spec.md` written months ago passes the gate and is scheduled for overnight execution exactly like a freshly approved spec. There is no automatic staleness detection.
+The readiness gate (and `/cortex-lifecycle:build`'s phase detection) checks for artifact file existence only — it does not assess content freshness. A `spec.md` written months ago passes the gate and is scheduled for overnight execution exactly like a freshly approved spec. There is no automatic staleness detection.
 
-**Workaround**: If you suspect `research.md` or `spec.md` is out of date (e.g., the codebase has changed significantly since the artifact was written), delete or rename the stale file and re-run `/cortex-core:refine` to regenerate it. Once the new artifact is approved, the feature is ready for overnight execution again.
+**Workaround**: If you suspect `research.md` or `spec.md` is out of date (e.g., the codebase has changed significantly since the artifact was written), delete or rename the stale file and re-run `/cortex-lifecycle:refine` to regenerate it. Once the new artifact is approved, the feature is ready for overnight execution again.
 
 ---
 
-## /cortex-core:discovery — Research → Backlog Tickets → Epic Grouping
+## /cortex-lifecycle:discovery — Research → Backlog Tickets → Epic Grouping
 
-`/cortex-core:discovery <topic>` is for topics that are not yet concrete enough for `/cortex-core:build`. It researches the problem space broadly, then decomposes findings into backlog tickets grouped by epic. Unlike `/cortex-core:build`, discovery does not produce a plan or write code.
+`/cortex-lifecycle:discovery <topic>` is for topics that are not yet concrete enough for `/cortex-lifecycle:build`. It researches the problem space broadly, then decomposes findings into backlog tickets grouped by epic. Unlike `/cortex-lifecycle:build`, discovery does not produce a plan or write code.
 
 ### Phase Sequence
 
@@ -150,7 +150,7 @@ The readiness gate (and `/cortex-core:build`'s phase detection) checks for artif
 
 ### What to Expect
 
-**Clarify** — The agent asks what you want to understand, what's in scope, and how deep to go. `/cortex-core:discovery` requires a topic argument; for "what should I work on" / "next task" routing without a specific topic, use `/cortex-core:dev` instead.
+**Clarify** — The agent asks what you want to understand, what's in scope, and how deep to go. `/cortex-lifecycle:discovery` requires a topic argument; for "what should I work on" / "next task" routing without a specific topic, use `/cortex-lifecycle:dev` instead.
 
 **Research** — Automated. The agent reads codebase, requirements, and (if needed) external documentation. The resulting `cortex/research/{topic}/research.md` is a durable artifact — it is referenced by the backlog tickets created in Decompose.
 
@@ -158,37 +158,37 @@ The readiness gate (and `/cortex-core:build`'s phase detection) checks for artif
 
 ### Connecting Discovery to Lifecycle
 
-When `/cortex-core:build` starts on a ticket created by `/cortex-core:discovery`:
+When `/cortex-lifecycle:build` starts on a ticket created by `/cortex-lifecycle:discovery`:
 
 1. It detects the `discovery_source:` field in the backlog item frontmatter.
 2. It copies the referenced research into `cortex/lifecycle/{feature}/research.md`.
 3. If a `spec:` field also exists, it copies that too and skips directly to Plan.
 4. It announces what was bootstrapped and which phases were skipped.
 
-This means a well-run `/cortex-core:discovery` session can eliminate hours of repeated research for every downstream feature.
+This means a well-run `/cortex-lifecycle:discovery` session can eliminate hours of repeated research for every downstream feature.
 
 ---
 
 ## Artifact Flow Diagram
 
 ```
-/cortex-core:discovery <topic>
+/cortex-lifecycle:discovery <topic>
     |
     +-- cortex/research/{topic}/research.md   (durable research artifact)
     +-- cortex/backlog/NNN-slug.md            (one per ticket, discovery_source: field set)
          |
-         v  (when /cortex-core:build or /cortex-core:refine picks up the backlog item)
-/cortex-core:refine <item>  -- OR --  /cortex-core:build <feature>  [early phases]
+         v  (when /cortex-lifecycle:build or /cortex-lifecycle:refine picks up the backlog item)
+/cortex-lifecycle:refine <item>  -- OR --  /cortex-lifecycle:build <feature>  [early phases]
     |
     +-- cortex/lifecycle/{slug}/research.md   (implementation-level research)
     +-- cortex/lifecycle/{slug}/spec.md       (approved requirements spec)
          |
-         v  (/cortex-core:build plan phase, or overnight runner)
-/cortex-core:build <feature>  [plan phase]
+         v  (/cortex-lifecycle:build plan phase, or overnight runner)
+/cortex-lifecycle:build <feature>  [plan phase]
     |
     +-- cortex/lifecycle/{slug}/plan.md       (task breakdown, orchestrator-reviewed)
          |
-         v  (/cortex-core:build implement phase)
+         v  (/cortex-lifecycle:build implement phase)
 Implement
     |
     +-- Source code changes
@@ -213,8 +213,8 @@ Complete
 
 This document describes the interactive phases as implemented in the skill files under `skills/`. The canonical source of truth for each skill's behavior is its `SKILL.md`:
 
-- `/cortex-core:build`: `skills/build/SKILL.md` and `skills/build/references/`
-- `/cortex-core:refine`: `skills/refine/SKILL.md`
-- `/cortex-core:discovery`: `skills/discovery/SKILL.md`
+- `/cortex-lifecycle:build`: `skills/build/SKILL.md` and `skills/build/references/`
+- `/cortex-lifecycle:refine`: `skills/refine/SKILL.md`
+- `/cortex-lifecycle:discovery`: `skills/discovery/SKILL.md`
 
 When a skill's phase sequence or artifact output changes, update this guide to match. The artifact flow diagram is the most likely section to drift — verify it against the skill files whenever a skill is substantially revised.

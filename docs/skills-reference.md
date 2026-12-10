@@ -3,7 +3,7 @@
 # Skills Reference
 
 **For:** All users — quick reference to find the right skill for the job.
-**Assumes:** Claude Code is set up and the cortex-core plugin is installed.
+**Assumes:** Claude Code is set up and the cortex-core plugin is installed. The Development Workflow skills (`dev`, `build`, `refine`, `discovery`, `research`) and `critical-review` ship in the opt-in `cortex-lifecycle` plugin.
 
 A grouped inventory of the skills in this repo. Each entry shows what the skill does and links to its full SKILL.md for trigger phrases, inputs, outputs, and implementation details.
 
@@ -23,7 +23,7 @@ Route development requests to the right workflow. Analyzes a request and delegat
 ---
 
 ### build
-Take a refined ticket through plan, implement, review, and complete. Enforces research-before-code discipline through a file-based state machine that survives context loss and can be resumed across sessions. Requires `research.md` and `spec.md` — run `/cortex-core:refine` first if either is missing.
+Take a refined ticket through plan, implement, review, and complete. Enforces research-before-code discipline through a file-based state machine that survives context loss and can be resumed across sessions. Requires `research.md` and `spec.md` — run `/cortex-lifecycle:refine` first if either is missing.
 
 [skills/build/SKILL.md](../skills/build/SKILL.md)
 
@@ -37,7 +37,7 @@ Prepare a backlog item for overnight execution by running it through Clarify →
 ---
 
 ### discovery
-Ideation research for topics not ready for implementation. Investigates the problem space thoroughly, then decomposes findings into backlog tickets grouped by epic. Stops at backlog tickets rather than proceeding to plan or implement — use `/cortex-core:refine` for that next step.
+Ideation research for topics not ready for implementation. Investigates the problem space thoroughly, then decomposes findings into backlog tickets grouped by epic. Stops at backlog tickets rather than proceeding to plan or implement — use `/cortex-lifecycle:refine` for that next step.
 
 [skills/discovery/SKILL.md](../skills/discovery/SKILL.md)
 
@@ -51,7 +51,7 @@ Compose a structured backlog ticket body from a context block, using the Why/Rol
 ---
 
 ### research
-Parallel research orchestrator for pre-implementation investigation. Dispatches 1–6 agents (sized by a tier×criticality matrix) across independent angles (codebase, web, requirements, tradeoffs, adversarial) and synthesizes findings into a structured `research.md` artifact. Used directly via `/cortex-core:research` or invoked automatically by `/cortex-core:refine` and `/cortex-core:build`.
+Parallel research orchestrator for pre-implementation investigation. Dispatches 1–6 agents (sized by a tier×criticality matrix) across independent angles (codebase, web, requirements, tradeoffs, adversarial) and synthesizes findings into a structured `research.md` artifact. Used directly via `/cortex-lifecycle:research` or invoked automatically by `/cortex-lifecycle:refine` and `/cortex-lifecycle:build`.
 
 [skills/research/SKILL.md](../skills/research/SKILL.md)
 
@@ -65,19 +65,19 @@ Manage project backlog items as individual markdown files with YAML frontmatter.
 ---
 
 ### overnight
-Plan and launch autonomous overnight development sessions. Selects eligible features from the backlog, presents a session plan for user approval, and hands off to the runner for unattended execution. Requires features to already have research and spec artifacts produced by `/cortex-core:refine` or `/cortex-core:build`. Ships in the `cortex-overnight` plugin, so it is invoked as `/cortex-overnight:overnight`.
+Plan and launch autonomous overnight development sessions. Selects eligible features from the backlog, presents a session plan for user approval, and hands off to the runner for unattended execution. Requires features to already have research and spec artifacts produced by `/cortex-lifecycle:refine` or `/cortex-lifecycle:build`. Ships in the `cortex-overnight` plugin, so it is invoked as `/cortex-overnight:overnight`.
 
 [skills/overnight/SKILL.md](../skills/overnight/SKILL.md)
 
 ---
 
-### Choosing between `/cortex-core:dev`, `/cortex-core:build`, and `/cortex-overnight:overnight`
+### Choosing between `/cortex-lifecycle:dev`, `/cortex-lifecycle:build`, and `/cortex-overnight:overnight`
 
 These three skills overlap and route to each other — here is when to use each:
 
-- **`/cortex-core:dev`** — general entry point when you are not sure what to do next. It analyzes your request, runs backlog triage if invoked bare, and routes automatically to `/cortex-core:refine`, `/cortex-core:build`, `/cortex-overnight:overnight`, `/cortex-core:discovery`, or direct implementation. Start here if you do not already know which workflow you need.
-- **`/cortex-core:build`** — invoke directly when the ticket is already refined and you want to work through it phase by phase (plan → implement → review → complete; moderate-tier low/medium features take the short road, skipping plan and review). It is a structured, interactive state machine for a single feature. `/cortex-core:dev` routes refined single features here automatically.
-- **`/cortex-overnight:overnight`** — invoke directly when features already have their research and spec artifacts (produced by `/cortex-core:refine` or `/cortex-core:build`) and you want autonomous unattended execution. It handles plan approval and hands off to the runner; no interactive research or spec phases occur. `/cortex-core:dev` recommends this when all backlog children are refined.
+- **`/cortex-lifecycle:dev`** — general entry point when you are not sure what to do next. It analyzes your request, runs backlog triage if invoked bare, and routes automatically to `/cortex-lifecycle:refine`, `/cortex-lifecycle:build`, `/cortex-overnight:overnight`, `/cortex-lifecycle:discovery`, or direct implementation. Start here if you do not already know which workflow you need.
+- **`/cortex-lifecycle:build`** — invoke directly when the ticket is already refined and you want to work through it phase by phase (plan → implement → review → complete; moderate-tier low/medium features take the short road, skipping plan and review). It is a structured, interactive state machine for a single feature. `/cortex-lifecycle:dev` routes refined single features here automatically.
+- **`/cortex-overnight:overnight`** — invoke directly when features already have their research and spec artifacts (produced by `/cortex-lifecycle:refine` or `/cortex-lifecycle:build`) and you want autonomous unattended execution. It handles plan approval and hands off to the runner; no interactive research or spec phases occur. `/cortex-lifecycle:dev` recommends this when all backlog children are refined.
 
 ---
 
@@ -119,12 +119,14 @@ Several skills ship as optional plugins in the `cortex-command` marketplace:
 
 | Plugin | Skills |
 |--------|--------|
+| `cortex-lifecycle` | `dev`, `build`, `refine`, `discovery`, `research`, `critical-review` |
 | `cortex-backlog` | `backlog` |
 | `android-dev-extras` | `android-cli`, `edge-to-edge`, `r8-analyzer` |
 
 Install via Claude Code's plugin system (see [docs/setup.md](setup.md) for the full walkthrough):
 
 ```
+/plugin install cortex-lifecycle@cortex-command
 /plugin install cortex-backlog@cortex-command
 ```
 

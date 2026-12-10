@@ -21,4 +21,4 @@ cortex-lifecycle-prepare-worktree --feature {slug}
 
 **Fallback** — `cd $(cortex-worktree-resolve interactive-{slug})` and print one line that starts `EnterWorktree skipped` and names what failed. Entering changes only your own Bash calls; §2's `Agent(isolation: "worktree")` dispatch and §2e merge-back work the same.
 
-Show the worktree path with a one-line warning: on session exit the harness asks keep or remove, and "remove" discards uncommitted work, so commit or push first. Mid-session, `ExitWorktree action="keep"` leaves cleanly, or `cd $(git rev-parse --show-toplevel)` goes back and puts off the prompt. Do not exit `/cortex-core:build`; go on to §2.
+Show the worktree path with a one-line warning: on session exit the harness asks keep or remove, and "remove" discards uncommitted work, so commit or push first. Mid-session, `ExitWorktree action="keep"` leaves cleanly, or `cd $(git rev-parse --show-toplevel)` goes back and puts off the prompt. Do not exit `/cortex-lifecycle:build`; go on to §2.

@@ -6,7 +6,7 @@ failed quietly — exit 0, no stderr, a plausible-looking result.
 
 The load-bearing one: `cortex-critical-review-write-residue --session-id`
 resolves a feature through the lifecycle's session marker, which only
-`cortex-lifecycle-enter` wrote. `/cortex-core:refine` never calls `enter`, so
+`cortex-lifecycle-enter` wrote. `/cortex-lifecycle:refine` never calls `enter`, so
 every spec-phase critical review — which `specify.md` *mandates* for complex,
 medium-or-higher-criticality features — resolved to nothing and discarded its
 B-class findings at exit 0, while telling the operator there was "no active

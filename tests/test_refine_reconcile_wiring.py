@@ -1,6 +1,6 @@
 """Static wiring test for the refine SKILL.md reconcile-clarify call site.
 
-Standalone `/cortex-core:refine` seeds events.log with a `lifecycle_start`
+Standalone `/cortex-lifecycle:refine` seeds events.log with a `lifecycle_start`
 row *before* Clarify runs, so the seed reflects the backlog's pre-Clarify
 tier/criticality. The refine skill must invoke `cortex-refine reconcile-clarify`
 at Spec-phase entry — *before* delegating to specify.md — so the §3a/§3b

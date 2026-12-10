@@ -192,7 +192,7 @@ It answers two questions and refuses a third. It says **what is on this board**
 and **how that work is structured**. It does not say what you should work on —
 there is no pick, no alternate, no swap condition, no counterfactual and no
 ledger. Ranking by points and drawing the dependency structure is the whole job;
-choosing is `/cortex-core:dev`'s.
+choosing is `/cortex-lifecycle:dev`'s.
 
 **Epics lead the page.** The order is Epics, Ready, Blocked, Not ranked.
 Structure before list: the groups say what the board is made of, and a reader

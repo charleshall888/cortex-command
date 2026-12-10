@@ -29,4 +29,4 @@ Writes `pr.json` atomically (repo identity fixed at creation) and logs the event
 
 Exit with this message and do nothing more. The user re-runs by hand; don't poll:
 
-> PR open at `<url>`; merge on GitHub, then re-run `/cortex-core:build complete <slug>` to finalize.
+> PR open at `<url>`; merge on GitHub, then re-run `/cortex-lifecycle:build complete <slug>` to finalize.

@@ -308,7 +308,7 @@ def test_every_terminal_status_routes_closed_not_new(
     the set is hand-maintained and carries legacy spellings (``done``,
     ``won't-do``) that a single-value test would leave unprotected — which is
     how #480 reached production, with ``done`` and ``wontfix`` rows both
-    returning "New feature — start the /cortex-core:refine flow at research."
+    returning "New feature — start the /cortex-lifecycle:refine flow at research."
     """
     _outcome_backlog(root, monkeypatch, "status: %s\n" % status)
     r = resolve_invocation("500", project_root=root)

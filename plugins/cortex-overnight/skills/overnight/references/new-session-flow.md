@@ -10,7 +10,7 @@ Run `cortex overnight status`. A session whose phase is not `complete` is active
 cortex overnight prepare --format json
 ```
 
-Reads only; safe to re-run. Non-zero exit → show `message` and stop. No eligible items → report "Nothing ready for overnight execution", list the ineligible items in `selection` with reasons, suggest `/cortex-core:refine` on the top ones, and stop. Otherwise show `selection` (counts, features per batch, ineligible items and reasons) and `plan_markdown`. To re-render, re-run with `--time-limit-hours N` or `--batch-size-cap N`.
+Reads only; safe to re-run. Non-zero exit → show `message` and stop. No eligible items → report "Nothing ready for overnight execution", list the ineligible items in `selection` with reasons, suggest `/cortex-lifecycle:refine` on the top ones, and stop. Otherwise show `selection` (counts, features per batch, ineligible items and reasons) and `plan_markdown`. To re-render, re-run with `--time-limit-hours N` or `--batch-size-cap N`.
 
 ## 3. Curate and approve
 

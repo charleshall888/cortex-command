@@ -1,4 +1,4 @@
-"""Atomic CLI helpers for the /cortex-core:discovery skill.
+"""Atomic CLI helpers for the /cortex-lifecycle:discovery skill.
 
 The discovery skill emits the ``approval_checkpoint_responded`` event per
 spec R8b (R4 research->decompose gate AND R15 decompose->commit batch-review
@@ -1179,7 +1179,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python3 -m cortex_command.discovery",
         description=(
-            "Atomic CLI helpers for the /cortex-core:discovery skill. "
+            "Atomic CLI helpers for the /cortex-lifecycle:discovery skill. "
             "Fuses payload-validation + slug-to-events.log resolution + "
             "JSONL append into single subprocess calls so the orchestrator-LLM "
             "cannot silently drop fields or hardcode the events.log path."

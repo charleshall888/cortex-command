@@ -1,4 +1,4 @@
-"""Atomic CLI helpers for the /cortex-core:refine skill.
+"""Atomic CLI helpers for the /cortex-lifecycle:refine skill.
 
 Scaffolds an ``emit-lifecycle-start`` subcommand that will (in subsequent
 tasks) read backlog frontmatter and atomically append a ``lifecycle_start``
@@ -831,7 +831,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="cortex-refine",
         description=(
-            "Atomic CLI helpers for the /cortex-core:refine skill. "
+            "Atomic CLI helpers for the /cortex-lifecycle:refine skill. "
             "Currently exposes emit-lifecycle-start, which seeds "
             "cortex/lifecycle/{feature}/events.log with a lifecycle_start "
             "row derived from backlog frontmatter."

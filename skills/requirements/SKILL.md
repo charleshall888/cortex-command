@@ -48,7 +48,7 @@ cortex-append-glossary-term --term "{term}"
 - `not-found` → decide whether the term belongs. Project terms ("phase transition", "kept user pauses") get an entry: write it with `--definition`. General programming terms ("timeout") do not: explain why and write nothing.
 - A definition is one or two sentences that say what the term is. Rules, numbers, and implementation belong in the area doc. Pass synonyms not to use as `--avoid "a, b"`. `too-long` → shorten it, or re-run with `--allow-long` if the user confirms the length.
 
-Only a term the user named or confirmed is saved; a mention inside a Recommended answer is not consent. An entry defines a word and carries no reasoning — `/cortex-core:critical-review` gives this section to reviewers who must not see earlier reasoning.
+Only a term the user named or confirmed is saved; a mention inside a Recommended answer is not consent. An entry defines a word and carries no reasoning — `/cortex-lifecycle:critical-review` gives this section to reviewers who must not see earlier reasoning.
 
 ## 2. Synthesize
 

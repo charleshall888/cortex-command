@@ -2,14 +2,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/cortex-scan-lifecycle.sh"
-          }
-        ]
-      },
-      {
         "matcher": "startup|resume",
         "hooks": [
           {
@@ -25,16 +17,6 @@
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/cortex-cli-background-install.sh",
             "async": true
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/cortex-cleanup-session.sh"
           }
         ]
       }

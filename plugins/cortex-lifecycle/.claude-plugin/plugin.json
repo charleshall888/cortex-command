@@ -1,0 +1,9 @@
+{
+  "name": "cortex-lifecycle",
+  "description": "Opt-in spec-driven lifecycle — dev, discovery, research, refine, build, and critical-review skills, plus the lifecycle session hooks",
+  "author": {
+    "name": "Charlie Hall",
+    "email": "charliemhall@gmail.com"
+  },
+  "dependencies": ["cortex-core"]
+}

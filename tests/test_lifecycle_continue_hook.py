@@ -209,7 +209,7 @@ def test_env_escape_hatch(repo, bindir, marker):
 def test_hook_is_registered_and_executable():
     assert os.access(HOOK, os.X_OK), "hook must be executable"
     manifest = json.loads(
-        (REPO_ROOT / "plugins/cortex-core/hooks/hooks.json").read_text()
+        (REPO_ROOT / "plugins/cortex-lifecycle/hooks/hooks.json").read_text()
     )
     commands = [
         h["command"]

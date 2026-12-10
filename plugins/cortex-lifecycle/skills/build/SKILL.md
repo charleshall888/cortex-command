@@ -16,9 +16,9 @@ cortex-lifecycle-next "$ARGUMENTS" --expect-file ${CLAUDE_SKILL_DIR}/references/
 
 One read-only call returns the state, its advance contract, and its pause spec. `--expect-file` lets it detect a version mismatch between the installed CLI and this skill. Use the JSON result's fields, not the legacy `next` field. **Stop on `protocol-skew`, wrapper exit 2 (CLI not installed), or a missing command** — each gives its own fix; show it and stop.
 
-Forms: `/cortex-core:build <feature>`, `<feature> <phase>`, reserved `complete <slug>` / `resume <feature>`.
+Forms: `/cortex-lifecycle:build <feature>`, `<feature> <phase>`, reserved `complete <slug>` / `resume <feature>`.
 
-**Not yet refined** — state `research`, `specify`, or `new`: hand off to `/cortex-core:refine {feature}`. Never plan without both `research.md` and `spec.md`; overnight needs both.
+**Not yet refined** — state `research`, `specify`, or `new`: hand off to `/cortex-lifecycle:refine {feature}`. Never plan without both `research.md` and `spec.md`; overnight needs both.
 
 **`resume`** is served by phase: `state` is the current phase, `advance_contract` goes to `cortex-lifecycle-advance` at each boundary, and `pause_spec` drives the kept pauses. Write artifacts under `roots.artifacts.path` — never the log path, which always points at the main checkout.
 

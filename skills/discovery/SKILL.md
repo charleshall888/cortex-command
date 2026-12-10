@@ -6,7 +6,7 @@ argument-hint: "<topic>"
 
 # Discovery
 
-Topic: $ARGUMENTS — required. Empty → stop with "discovery requires a topic argument; for 'what should I work on' or 'next task' routing, use `/cortex-core:dev` instead." Directory: `cortex/research/{{topic}}/`, lowercase-kebab.
+Topic: $ARGUMENTS — required. Empty → stop with "discovery requires a topic argument; for 'what should I work on' or 'next task' routing, use `/cortex-lifecycle:dev` instead." Directory: `cortex/research/{{topic}}/`, lowercase-kebab.
 
 ## Step 1: Resolve the phase
 
@@ -61,4 +61,4 @@ Before a phase creates tickets, run `cortex-read-backlog-backend` (no arguments)
 - `none` → create nothing. Keep the titles and bodies in `cortex/research/{topic}/decomposed.md` with a one-line note. Write nothing to `cortex/backlog/`.
 - Anything else → file as best you can per `backlog.instructions`. If filing fails, show the bodies inline.
 
-Every ticket created carries `discovery_source:` pointing at the research artifact; `/cortex-core:refine` loads it as background.
+Every ticket created carries `discovery_source:` pointing at the research artifact; `/cortex-lifecycle:refine` loads it as background.

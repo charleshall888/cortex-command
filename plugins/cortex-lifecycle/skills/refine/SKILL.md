@@ -6,7 +6,7 @@ argument-hint: "<topic>"
 
 # Refine
 
-Clarify → Research → Spec. Ends at `status: refined` with a linked spec, ready for `/cortex-core:build`. Between phases, announce and continue without asking. Stop to ask only at the `<!-- pause: -->` markers here and in the references.
+Clarify → Research → Spec. Ends at `status: refined` with a linked spec, ready for `/cortex-lifecycle:build`. Between phases, announce and continue without asking. Stop to ask only at the `<!-- pause: -->` markers here and in the references.
 
 <!-- pause: refine-empty-topic-prompt question -->
 Topic: $ARGUMENTS. Empty → ask for one first.
@@ -60,4 +60,4 @@ cortex-lifecycle-stage-artifacts --phase refine --feature {lifecycle-slug} --com
 
 Use `Refine {feature}: cancelled at spec approval` when `spec.md` is absent. `config_disabled` → show `message`. `nothing_staged` → nothing to do. `staged` → the verb committed; show `commit.sha`, or on `failed` show `commit.message` and stop.
 
-Announce the item, lifecycle directory, artifacts, fields written (`complexity`, `criticality`, `status: refined`, `spec`, `areas`), and that `/cortex-core:build {lifecycle-slug}` is next.
+Announce the item, lifecycle directory, artifacts, fields written (`complexity`, `criticality`, `status: refined`, `spec`, `areas`), and that `/cortex-lifecycle:build {lifecycle-slug}` is next.

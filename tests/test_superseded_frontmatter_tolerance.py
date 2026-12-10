@@ -1,6 +1,6 @@
 """Smoke test for spec R13: downstream parsers tolerate ``superseded:`` frontmatter.
 
-When `/cortex-core:discovery` is re-run on a topic with an existing
+When `/cortex-lifecycle:discovery` is re-run on a topic with an existing
 ``cortex/research/{topic}/`` directory, R13 produces a fresh-slug artifact at
 ``cortex/research/{topic}-N/research.md`` whose YAML frontmatter carries a
 ``superseded:`` key pointing at the prior artifact path. The four sub-rules

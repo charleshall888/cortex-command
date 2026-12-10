@@ -10,7 +10,7 @@ Start N agents on independent angles, then combine their findings. Options: $ARG
 
 **Mode** depends on whether `lifecycle-slug` is given. Given → write `cortex/lifecycle/{slug}/research.md` (create the directory) and say the path. Not given → show the findings in conversation and write nothing.
 
-`research-considerations-file` is a **path** to a bullet list from `/cortex-core:refine`. Put the file's content — never the path — into the required core angles only, as a `### Considerations to investigate alongside the primary scope` section. Missing or empty → add nothing.
+`research-considerations-file` is a **path** to a bullet list from `/cortex-lifecycle:refine`. Put the file's content — never the path — into the required core angles only, as a `### Considerations to investigate alongside the primary scope` section. Missing or empty → add nothing.
 
 ## Dispatch
 

@@ -1,6 +1,6 @@
 """Docs-derived drift-guard for the /cortex-core:lifecycle invocation grammar.
 
-This test scrapes the advertised ``/cortex-core:build <form>`` occurrences
+This test scrapes the advertised ``/cortex-lifecycle:build <form>`` occurrences
 from the LIVE doc bytes (``skills/build/SKILL.md`` + ``references/*.md``),
 normalizes their placeholders to concrete test tokens, feeds each through
 ``cortex_command.lifecycle.parse_args.parse``, and asserts each classifies to
@@ -37,7 +37,7 @@ REFERENCES_DIR = REPO_ROOT / "skills" / "build" / "references"
 # "does not exit `/cortex-core:lifecycle`") yields no match and is dropped. The
 # {1,2} bound keeps reserved two-token forms (``wontfix <slug>``) intact rather
 # than degrading them to their lone first word.
-_FORM_RE = re.compile(r"/cortex-core:build((?:[ \t]+[^\s`\"]+){1,2})")
+_FORM_RE = re.compile(r"/cortex-lifecycle:build((?:[ \t]+[^\s`\"]+){1,2})")
 
 # Placeholder -> canonical concrete test token. ``<phase>``/``{{phase}}`` map to
 # a real phase token so a ``<feature> <phase>`` form parses with a valid word #2.

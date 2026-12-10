@@ -120,7 +120,7 @@ def _interrupted_hint(encoded_phase: str, active_feature: str) -> str:
         Wire-format phase string as produced by :func:`_encode_phase`.
     active_feature:
         Feature slug of the active lifecycle, used to render the
-        ``/cortex-core:build <feature>`` resume command and the
+        ``/cortex-lifecycle:build <feature>`` resume command and the
         ``cortex/lifecycle/<feature>/review.md`` artifact path.
 
     Returns
@@ -150,7 +150,7 @@ def _interrupted_hint(encoded_phase: str, active_feature: str) -> str:
             return (
                 f"Interrupted: implementation in progress "
                 f"({checked} of {total} tasks done). "
-                f"Resume with /cortex-core:build {active_feature} (or /cortex-core:refine if it has no spec yet)."
+                f"Resume with /cortex-lifecycle:build {active_feature} (or /cortex-lifecycle:refine if it has no spec yet)."
             )
         return ""
     if encoded_phase.startswith("implement-rework:"):
@@ -158,7 +158,7 @@ def _interrupted_hint(encoded_phase: str, active_feature: str) -> str:
         return (
             f"Interrupted: review cycle {cycle} returned CHANGES_REQUESTED. "
             f"Re-enter implementation to address feedback. "
-            f"Resume with /cortex-core:build {active_feature} (or /cortex-core:refine if it has no spec yet)."
+            f"Resume with /cortex-lifecycle:build {active_feature} (or /cortex-lifecycle:refine if it has no spec yet)."
         )
     if encoded_phase.startswith("escalated:rework-cap:"):
         cycle = encoded_phase[len("escalated:rework-cap:") :]
@@ -767,7 +767,7 @@ def _build_additional_context(
                     f"{header_line} — mismatches: {mismatch_count} total"
                 )
             footer_line = (
-                "Switch with /cortex-core:build resume <feature>."
+                "Switch with /cortex-lifecycle:build resume <feature>."
             )
             # Overhead = current context + header + footer + 3 separators.
             overhead = (
@@ -787,7 +787,7 @@ def _build_additional_context(
             header_line = (
                 f"{header_line} — mismatches: {mismatch_count} total"
             )
-        footer_line = "Resume with /cortex-core:build resume <feature>."
+        footer_line = "Resume with /cortex-lifecycle:build resume <feature>."
         overhead = len(header_line) + len(footer_line) + 2
         entry_lines, _, _ = _sort_and_truncate(incomplete, overhead)
         context = header_line

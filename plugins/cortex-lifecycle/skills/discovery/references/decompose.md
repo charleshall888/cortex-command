@@ -70,4 +70,4 @@ Under `cortex-backlog` (resolved at §6; resolve now if there were zero pieces) 
 
 ### 8. Commit and summarize
 
-Commit the backlog files and `decomposed.md`. Show the epic and children (or the single ticket, or the zero-piece verdict), the dependency graph and order, and say that `/cortex-core:refine <feature>` is next. Do no implementation planning here — role, integration, and structural edges only. At most one epic per discovery.
+Commit the backlog files and `decomposed.md`. Show the epic and children (or the single ticket, or the zero-piece verdict), the dependency graph and order, and say that `/cortex-lifecycle:refine <feature>` is next. Do no implementation planning here — role, integration, and structural edges only. At most one epic per discovery.

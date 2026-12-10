@@ -122,8 +122,8 @@ def _recorded_outcome(fm: dict) -> Optional[str]:
 # route -> the single next action, phrased as a directive to the skill. The
 # skill acts on ``next`` and does not re-derive routing from ``route``.
 _ROUTE_NEXT = {
-    "research": "Enter Research (delegated to /cortex-core:refine).",
-    "specify": "Enter Specify (delegated to /cortex-core:refine).",
+    "research": "Enter Research (delegated to /cortex-lifecycle:refine).",
+    "specify": "Enter Specify (delegated to /cortex-lifecycle:refine).",
     "plan": "Read the plan.md reference and enter Plan.",
     "implement": "Read the implement.md reference and enter Implement.",
     "implement-rework": (
@@ -363,7 +363,7 @@ def _resolve_parsed(
             "feature": feature,
             "backlog": backlog,
             "phase": phase_override or "research",
-            "next": "New feature — start the /cortex-core:refine flow at research.",
+            "next": "New feature — start the /cortex-lifecycle:refine flow at research.",
         }
         if resolved_from is not None:
             # Evidence trail: the invocation token that remapped onto the slug.

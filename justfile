@@ -626,7 +626,7 @@ dangerous:
 
 # --- Plugin ---
 
-BUILD_OUTPUT_PLUGINS := "cortex-core cortex-overnight cortex-backlog"
+BUILD_OUTPUT_PLUGINS := "cortex-core cortex-lifecycle cortex-overnight cortex-backlog"
 HAND_MAINTAINED_PLUGINS := "android-dev-extras"
 
 _list-build-output-plugins:
@@ -648,14 +648,19 @@ build-plugin:
         BIN=()
         case "$p" in
             cortex-core)
-                SKILLS=(backlog-author requirements research discovery refine build dev critical-review interview hmm pick)
-                HOOKS=(hooks/cortex-validate-commit.sh hooks/cortex-cleanup-session.sh hooks/cortex-lifecycle-continue.sh hooks/cortex-cli-background-install.sh claude/hooks/cortex-session-start-path-bootstrap.sh claude/hooks/cortex-worktree-create.sh claude/hooks/cortex-worktree-remove.sh)
+                SKILLS=(backlog-author requirements interview hmm pick)
+                HOOKS=(hooks/cortex-validate-commit.sh hooks/cortex-cli-background-install.sh claude/hooks/cortex-session-start-path-bootstrap.sh claude/hooks/cortex-worktree-create.sh claude/hooks/cortex-worktree-remove.sh)
                 BIN=(cortex-)
+                ;;
+            cortex-lifecycle)
+                BIN=()
+                SKILLS=(dev discovery research refine build critical-review)
+                HOOKS=(hooks/cortex-scan-lifecycle.sh hooks/cortex-lifecycle-continue.sh hooks/cortex-cleanup-session.sh)
                 ;;
             cortex-overnight)
                 BIN=()
                 SKILLS=(overnight morning-review)
-                HOOKS=(hooks/cortex-cleanup-session.sh hooks/cortex-scan-lifecycle.sh hooks/cortex-cli-version-sync.sh hooks/cortex-cli-background-install.sh claude/hooks/cortex-tool-failure-tracker.sh claude/hooks/cortex-permission-audit-log.sh)
+                HOOKS=(hooks/cortex-cli-version-sync.sh hooks/cortex-cli-background-install.sh claude/hooks/cortex-tool-failure-tracker.sh claude/hooks/cortex-permission-audit-log.sh)
                 ;;
             cortex-backlog)
                 BIN=()
@@ -669,6 +674,15 @@ build-plugin:
         esac
         for s in "${SKILLS[@]}"; do
             rsync -a --delete "skills/$s/" "plugins/$p/skills/$s/"
+        done
+        # Prune mirrored skills this plugin no longer ships (a skill moved to
+        # another plugin would otherwise stay served from both).
+        for d in plugins/$p/skills/*/; do
+            [[ -d "$d" ]] || continue
+            n=$(basename "$d")
+            keep=0
+            for s in "${SKILLS[@]}"; do [[ "$s" == "$n" ]] && keep=1; done
+            [[ $keep -eq 1 ]] || rm -rf "$d"
         done
         rm -f plugins/$p/hooks/cortex-*.sh
         if [[ ${#HOOKS[@]} -gt 0 ]]; then

@@ -9,7 +9,7 @@ Inputs: Clarify's §5 outputs (intent, scope, tier, criticality).
 **Dispatch:**
 
 ```
-/cortex-core:research topic="{clarified intent}" lifecycle-slug="{lifecycle-slug}" tier={tier} criticality={criticality}
+/cortex-lifecycle:research topic="{clarified intent}" lifecycle-slug="{lifecycle-slug}" tier={tier} criticality={criticality}
 ```
 
 The clarified intent sets the scope, not the ticket body. When a complex-tier or high/critical feature comes with a suggested implementation, explore ≥1 alternative — confirming the suggestion is a fine result.

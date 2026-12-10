@@ -1,6 +1,6 @@
 """Behavioral tests for :func:`cortex_command.backlog.triage.render`.
 
-``render()`` composes the two-block triage board ``/cortex-core:dev`` Step 3
+``render()`` composes the two-block triage board ``/cortex-lifecycle:dev`` Step 3
 prints, and until this module it had no behavioral coverage at all. The tests
 here pin the rendered lines exactly (not by substring) so the recommendation
 syntax itself is part of the contract, and they enforce the boundary ticket
@@ -167,8 +167,8 @@ def test_render_computes_no_recommendation_inline() -> None:
     """``render()`` delegates every route decision to ``_recommendation()``.
 
     The spec's literal criterion 2(c) is unsatisfiable — ``_render_epic_block``
-    legitimately keeps the empty-children ``/cortex-core:discovery`` line and
-    the footer's ``/cortex-core:refine`` sentence, both preserved by
+    legitimately keeps the empty-children ``/cortex-lifecycle:discovery`` line and
+    the footer's ``/cortex-lifecycle:refine`` sentence, both preserved by
     requirement 6 and the Non-Requirements. The tightened check below pins the
     actual claim: no *per-item* recommendation is computed inline.
     """
@@ -176,7 +176,7 @@ def test_render_computes_no_recommendation_inline() -> None:
     assert "/cortex-core:" not in render_src
 
     epic_src = inspect.getsource(_render_epic_block)
-    assert "/cortex-core:build" not in epic_src
+    assert "/cortex-lifecycle:build" not in epic_src
     # Retired type-first marks — they must not come back.
     assert "[refined]" not in epic_src
     assert "[needs " not in epic_src
@@ -209,10 +209,10 @@ def test_ready_epic_lists_workable_children_across_types_and_readiness() -> None
         "\n"
         "4 workable\n"
         "\n"
-        "- **101** Fix crash — refined `/cortex-core:build`\n"
-        "- **102** Bump deps — backlog `/cortex-core:refine`\n"
-        "- **103** Maybe caching — backlog `/cortex-core:discovery`\n"
-        "- **104** New export — refined `/cortex-core:build`\n"
+        "- **101** Fix crash — refined `/cortex-lifecycle:build`\n"
+        "- **102** Bump deps — backlog `/cortex-lifecycle:refine`\n"
+        "- **103** Maybe caching — backlog `/cortex-lifecycle:discovery`\n"
+        "- **104** New export — refined `/cortex-lifecycle:build`\n"
         "\n"
         "Build in parallel: 101 · 104\n"
         "Refine: 102\n"
@@ -248,15 +248,15 @@ def test_closed_child_is_counted_but_never_listed_or_routed(closed_status) -> No
     assert "901" not in blocks
     assert "Shipped work" not in blocks
     assert "1 workable · 1 closed" in blocks
-    assert "- **902** Live work — backlog `/cortex-core:refine`" in blocks
+    assert "- **902** Live work — backlog `/cortex-lifecycle:refine`" in blocks
     assert "Refine: 902" in blocks
 
 
 def test_closed_child_with_a_spec_is_not_offered_for_build() -> None:
     """The pre-fix failure mode: ``spec:`` archaeology routing finished work.
 
-    A ticket closed *with* a lifecycle spec read ``complete /cortex-core:build``
-    and a ticket closed without it read ``complete /cortex-core:refine`` — the
+    A ticket closed *with* a lifecycle spec read ``complete /cortex-lifecycle:build``
+    and a ticket closed without it read ``complete /cortex-lifecycle:refine`` — the
     verb was decided by whether the finished work happened to leave an artifact
     behind, never by whether it was finished.
     """
@@ -271,7 +271,7 @@ def test_closed_child_with_a_spec_is_not_offered_for_build() -> None:
 
     blocks, _ = render(items, build_epic_map(items))
 
-    assert "/cortex-core:build" not in blocks
+    assert "/cortex-lifecycle:build" not in blocks
     assert "911" not in blocks and "912" not in blocks
 
 
@@ -306,7 +306,7 @@ def test_childless_epic_still_offers_decomposition() -> None:
 
     blocks, _ = render(items, build_epic_map(items))
 
-    assert "No child tickets — consider `/cortex-core:discovery`" in blocks
+    assert "No child tickets — consider `/cortex-lifecycle:discovery`" in blocks
 
 
 def test_deferred_child_is_listed_but_never_routed() -> None:
@@ -374,7 +374,7 @@ def test_build_offers_only_the_unblocked_wave_and_marks_the_rest() -> None:
     blocks, _ = render(items, build_epic_map(items))
 
     assert "Build in parallel: 201 · 203\n" in blocks
-    assert "- **202** On top — refined `/cortex-core:build` [blocked by 201]\n" in blocks
+    assert "- **202** On top — refined `/cortex-lifecycle:build` [blocked by 201]\n" in blocks
 
 
 def test_refine_ignores_the_execution_order() -> None:
@@ -494,8 +494,8 @@ def test_flat_ready_rows_render_with_and_without_spec() -> None:
         "\n"
         "No ordering — any of these can be picked up in parallel.\n"
         "\n"
-        "- `critical` `feature` **201** Refined feature → `/cortex-core:build`\n"
-        "- `low` `feature` **202** Unrefined feature → `/cortex-core:refine`\n"
+        "- `critical` `feature` **201** Refined feature → `/cortex-lifecycle:build`\n"
+        "- `low` `feature` **202** Unrefined feature → `/cortex-lifecycle:refine`\n"
     )
     assert [i["id"] for i in flat] == [201, 202]
 
@@ -549,7 +549,7 @@ def test_deferred_item_appears_in_neither_block() -> None:
     assert blocks == (
         "## Ready\n"
         "\n"
-        "- `medium` `feature` **402** Active item → `/cortex-core:refine`\n"
+        "- `medium` `feature` **402** Active item → `/cortex-lifecycle:refine`\n"
     )
     assert "401" not in blocks
     assert [i["id"] for i in flat] == [402]
@@ -578,8 +578,8 @@ def test_idea_routes_to_discovery_with_and_without_spec() -> None:
         "\n"
         "No ordering — any of these can be picked up in parallel.\n"
         "\n"
-        "- `medium` `idea` **501** Idea no spec → `/cortex-core:discovery`\n"
-        "- `medium` `idea` **502** Idea with spec → `/cortex-core:discovery`\n"
+        "- `medium` `idea` **501** Idea no spec → `/cortex-lifecycle:discovery`\n"
+        "- `medium` `idea` **502** Idea with spec → `/cortex-lifecycle:discovery`\n"
     )
 
 
@@ -613,9 +613,9 @@ def test_unrefined_idea_child_licenses_neither_refine_nor_overnight() -> None:
         "\n"
         "3 workable\n"
         "\n"
-        "- **601** Unrefined idea — backlog `/cortex-core:discovery`\n"
-        "- **602** Refined feature — refined `/cortex-core:build`\n"
-        "- **603** Refined bug — refined `/cortex-core:build`\n"
+        "- **601** Unrefined idea — backlog `/cortex-lifecycle:discovery`\n"
+        "- **602** Refined feature — refined `/cortex-lifecycle:build`\n"
+        "- **603** Refined bug — refined `/cortex-lifecycle:build`\n"
         "\n"
         "Build in parallel: 602 · 603\n"
     )
@@ -627,7 +627,7 @@ def test_refined_idea_child_also_withholds_the_overnight_sentence() -> None:
     """A *refined* idea withholds the overnight sentence too.
 
     The exclusion is keyed on the child's type, not on its refinement: an idea
-    carrying a `spec:` still renders `/cortex-core:discovery` on its own row
+    carrying a `spec:` still renders `/cortex-lifecycle:discovery` on its own row
     (requirement 5), and overnight's readiness scan will not honor a discovery
     topic. Partitioning on refinement first dropped such a child out of the idea
     bucket entirely, so an all-refined epic emitted "auto-select them" over a row
@@ -651,8 +651,8 @@ def test_refined_idea_child_also_withholds_the_overnight_sentence() -> None:
         "\n"
         "2 workable\n"
         "\n"
-        "- **701** Refined idea — refined `/cortex-core:discovery`\n"
-        "- **702** Refined feature — refined `/cortex-core:build`\n"
+        "- **701** Refined idea — refined `/cortex-lifecycle:discovery`\n"
+        "- **702** Refined feature — refined `/cortex-lifecycle:build`\n"
         "\n"
         "Build: 702\n"
     )
@@ -708,7 +708,7 @@ def test_refined_chore_routes_to_build_in_ready_block() -> None:
     assert blocks == (
         "## Ready\n"
         "\n"
-        "- `medium` `chore` **425** Refined chore → `/cortex-core:build`\n"
+        "- `medium` `chore` **425** Refined chore → `/cortex-lifecycle:build`\n"
     )
     assert "direct implementation" not in blocks
 
